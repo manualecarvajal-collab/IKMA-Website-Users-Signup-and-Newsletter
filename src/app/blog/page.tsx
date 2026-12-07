@@ -172,14 +172,17 @@ export default async function BlogPage() {
             </div>
           </section>
 
-          {/* Load More */}
-          <div className="pb-section-padding bg-surface">
-            <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex justify-center">
-              <button className="bg-secondary-container text-primary font-label-bold px-8 py-3 rounded-lg hover:bg-surface-tint hover:text-on-primary transition-colors duration-300 shadow-[0_4px_20px_rgba(7,68,105,0.04)] cursor-pointer">
-                {tBlog("loadMore")}
-              </button>
+          {/* Load More — solo si quedan artículos por cargar. La rejilla pinta
+              todos, así que con 8 o menos el botón sobra. */}
+          {articles.length > 8 && (
+            <div className="pb-section-padding bg-surface">
+              <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex justify-center">
+                <button className="bg-secondary-container text-primary font-label-bold px-8 py-3 rounded-lg hover:bg-surface-tint hover:text-on-primary transition-colors duration-300 shadow-[0_4px_20px_rgba(7,68,105,0.04)] cursor-pointer">
+                  {tBlog("loadMore")}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Magazines Ticket */}
           {magazines.length > 0 && (

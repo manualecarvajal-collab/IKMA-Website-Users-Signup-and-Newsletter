@@ -439,6 +439,12 @@
     "may2025": "Mayo 2025"
   },
   "Events": {
+    "sanar": {
+      "eyebrow": "Conferencia online",
+      "title1": "El arte de",
+      "title2": "Sanar",
+      "soon": "Próximamente más información"
+    },
     "congreso": {
       "eyebrow": "IV Congreso Internacional · 2027",
       "title": "Reserva la fecha",

@@ -1,8 +1,6 @@
 import type { Metadata } from "next"
 import { pageSeo } from "@/lib/seo"
-import HeroCongreso from "@/components/events/HeroCongreso"
-import CoroSection from "@/components/events/CoroSection"
-import CoroMapa from "@/components/events/CoroMapa"
+import HeroArteSanar from "@/components/events/HeroArteSanar"
 
 export const metadata: Metadata = pageSeo({
   title: "Events - IKMA",
@@ -13,25 +11,11 @@ export const metadata: Metadata = pageSeo({
 /**
  * Eventos de IKMA.
  *
- * Hoy la página anuncia el **IV Congreso Internacional (2027)**, que es lo que
- * viene. El anuncio de la conferencia de 2026 se retiró al terminar el evento.
- *
- * Se va también el fondo animado de barras: era parte del lenguaje visual de la
- * conferencia y esta página vuelve a la del sitio. Si algún día se recupera,
- * basta con volver a importar `conferencia/fondo.css` y pintar `<FondoBarras />`.
- *
- * Debajo del cartel va `CoroSection`: la mayoría de los que vengan al congreso no
- * conocen Venezuela, así que hay una sección que presenta la ciudad (historia,
- * patrimonio y naturaleza) con fotos.
- *
- * Cierra `CoroMapa`: el mapa de Coro, para quien tenga que planear el viaje.
+ * Hoy la página anuncia **El arte de sanar / The Art of Healing**, la
+ * conferencia online que viene. El cartel del IV Congreso (2027) se retiró con
+ * su sección de Coro, que presentaba la sede: `CoroSection`, `CoroMapa` y sus
+ * textos siguen en el repositorio por si el congreso vuelve.
  */
 export default function EventsPage() {
-  return (
-    <>
-      <HeroCongreso />
-      <CoroSection />
-      <CoroMapa />
-    </>
-  )
+  return <HeroArteSanar />
 }

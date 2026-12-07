@@ -439,6 +439,12 @@
     "may2025": "May 2025"
   },
   "Events": {
+    "sanar": {
+      "eyebrow": "Online conference",
+      "title1": "The art of",
+      "title2": "Healing",
+      "soon": "More information coming soon"
+    },
     "congreso": {
       "eyebrow": "4th International Congress · 2027",
       "title": "Save the date",
