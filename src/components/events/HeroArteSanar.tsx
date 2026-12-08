@@ -41,8 +41,15 @@ export default async function HeroArteSanar() {
         className="pointer-events-none absolute inset-0 hidden lg:block lg:bg-[linear-gradient(90deg,#022363_0%,#094cba_24%,#9accee_70%,#ffffff_100%)]"
       />
 
+      {/* Malla de nodos, en multiply sobre el degradado. Va antes del texto y
+          del corazón en el DOM, así que no los tiñe. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden bg-[url('/images/events/sanar-malla.webp')] bg-cover bg-center opacity-60 mix-blend-multiply lg:block"
+      />
+
       {/* ====================================================== escritorio */}
-      <div className="relative mx-auto hidden aspect-[16/9] w-full max-w-[1422px] [container-type:inline-size] lg:block">
+      <div className="relative mx-auto hidden h-[400px] w-full max-w-[1422px] [container-type:inline-size] lg:block">
         {/* Los aros grandes se probaron y no caben: el azul solo llega al 50 %
             del escenario y un aro de ese tamaño quedaba cortado en seco por el
             borde de la foto. Se quitaron; las formas quedan en los «+» de la
@@ -55,19 +62,19 @@ export default async function HeroArteSanar() {
             alt="IKMA — International Kingdom Medical Association"
             width={640}
             height={271}
-            className="w-[10.5cqw]"
+            className="w-[8cqw]"
           />
 
-          <p className="mt-[3.4cqw] text-[1.3cqw] font-light uppercase leading-none tracking-[0.22em] text-white/85">
+          <p className="mt-[1.6cqw] text-[1.05cqw] font-light uppercase leading-none tracking-[0.22em] text-white/85">
             {t("eyebrow")}
           </p>
 
-          <h1 className="mt-[1.4cqw] text-[5.2cqw] font-extrabold uppercase leading-[0.96] tracking-[-0.02em]">
+          <h1 className="mt-[0.9cqw] text-[4.2cqw] font-extrabold uppercase leading-[0.96] tracking-[-0.02em]">
             <span className="block">{t("title1")}</span>
             <span className="block">{t("title2")}</span>
           </h1>
 
-          <p className="mt-[3.2cqw] w-fit rounded-full bg-white px-[2.2cqw] py-[0.95cqw] text-[1.2cqw] font-semibold leading-none text-[#0b56c4]">
+          <p className="mt-[1.8cqw] w-fit rounded-full bg-white px-[1.8cqw] py-[0.8cqw] text-[1cqw] font-semibold leading-none text-[#0b56c4]">
             {t("soon")}
           </p>
         </div>
@@ -76,28 +83,19 @@ export default async function HeroArteSanar() {
             sección (ver más abajo). */}
       </div>
 
-      {/* La doctora: PNG sin fondo, espejado en el archivo para que el corazón
-          mire al texto. Ocupa de arriba a abajo la franja derecha y se sale por
-          el borde: el corte del torso cae fuera del escenario. */}
+      {/* El corazón en las manos. Esta versión conserva su fondo (la doctora
+          desenfocada), así que el borde izquierdo viene fundido a transparente
+          en el alfa del archivo: la foto se disuelve en la malla en lugar de
+          cortarse. Sin drop-shadow: con fondo propio, la sombra dibujaría el
+          rectángulo de la imagen. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/events/sanar-doctora-v4.webp"
+        src="/images/events/sanar-corazon-banner-v4.webp"
         alt=""
-        width={1600}
-        height={1138}
-        className="pointer-events-none absolute inset-y-0 left-1/2 right-0 hidden w-auto object-cover object-left lg:block"
+        width={1376}
+        height={768}
+        className="pointer-events-none absolute right-0 top-0 hidden h-[115%] w-auto max-w-none lg:block"
       />
-
-      {/* Los «+» de la esquina, por encima de la foto y en azul: caen sobre el
-          blanco, así que en blanco no se verían. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 mx-auto hidden max-w-[1422px] [container-type:inline-size] lg:block"
-      >
-        <Plus className="absolute right-[3.2%] top-[4.6%] w-[5.6%] text-[#0b56c4]/35" />
-        <Plus className="absolute right-[10.6%] top-[3.2%] w-[2.8%] text-[#0b56c4]/50" />
-        <Plus className="absolute right-[2.4%] top-[13.4%] w-[2.2%] text-[#0b56c4]/60" />
-      </div>
 
       {/* ============================================ móvil y tablet (pila)
           El mismo degradado, girado a vertical. */}
@@ -128,16 +126,16 @@ export default async function HeroArteSanar() {
         </p>
       </div>
 
-      {/* La doctora en móvil: recorte propio del mismo PNG, cerrado al corazón
-          y las manos (el que se ve en escritorio es otro archivo y otro
-          encuadre). */}
+      {/* La misma imagen en móvil: va debajo del texto y su borde superior viene
+          fundido a transparente en el alfa del archivo, así que se disuelve en
+          el degradado que baja del bloque de texto en lugar de empezar en seco. */}
       <div className="relative w-full lg:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/events/sanar-corazon-movil.webp"
+          src="/images/events/sanar-corazon-movil-v2.webp"
           alt=""
-          width={800}
-          height={999}
+          width={900}
+          height={785}
           className="w-full"
         />
       </div>
