@@ -120,18 +120,19 @@ export default async function CoroSection() {
   return (
     <section className="border-t border-outline-variant/40 bg-surface-bright py-14 md:py-20">
       <div className="mx-auto w-full max-w-container-max px-margin-mobile md:px-margin-desktop">
-        {/* El cartel del congreso abre la sección en la columna izquierda y el
-            texto de Coro va a la derecha. En móvil el texto va primero y el
-            póster cierra el bloque. */}
+        {/* El cartel del congreso abre la sección: en móvil va primero y el
+            texto detrás; en escritorio ocupa la columna izquierda y el texto la
+            derecha. El orden del DOM ya es ese, así que no hacen falta
+            `order-*`. */}
         <div className="grid gap-8 md:grid-cols-[22rem_minmax(0,1fr)] md:gap-12">
           {/* La tarjeta se estira a la altura de la fila, así el póster y el
               texto terminan a la misma altura; dentro, el cartel va centrado y
               sin recortar. */}
-          <div className="order-2 overflow-hidden rounded-lg bg-white shadow-[0_18px_40px_rgba(7,68,105,0.12)] md:order-1 md:flex md:items-center">
+          <div className="overflow-hidden rounded-lg bg-white shadow-[0_18px_40px_rgba(7,68,105,0.12)] md:flex md:items-center">
             <PosterCongreso />
           </div>
 
-          <div className="order-1 md:order-2">
+          <div>
             {/* --------------------------------------------------- entrada */}
             <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary-container">
               {t("eyebrow")}
