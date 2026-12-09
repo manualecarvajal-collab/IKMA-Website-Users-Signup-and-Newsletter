@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { pageSeo } from "@/lib/seo"
 import HeroArteSanar from "@/components/events/HeroArteSanar"
-import HeroCongreso from "@/components/events/HeroCongreso"
 import CoroSection from "@/components/events/CoroSection"
 import CoroMapa from "@/components/events/CoroMapa"
 
@@ -18,15 +17,14 @@ export const metadata: Metadata = pageSeo({
  * conferencia online. Debajo sigue el **IV Congreso Internacional (2027)**, con
  * la sección de Coro —la sede— y el mapa para quien tenga que planear el viaje.
  *
- * Son dos anuncios distintos en la misma página: el primero es azul y ocupa el
- * ancho completo; el segundo arranca en blanco con el cartel compuesto, así que
- * el cambio de sección se lee solo.
+ * El congreso ya no ocupa un hero propio: su póster abre la sección de Coro
+ * (`PosterCongreso`, dentro de `CoroSection`), con el texto de la ciudad al lado.
+ * `HeroCongreso` sigue en el repositorio por si hay que volver a él.
  */
 export default function EventsPage() {
   return (
     <>
       <HeroArteSanar />
-      <HeroCongreso />
       <CoroSection />
       <CoroMapa />
     </>

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server"
 import CoroGaleria, { type FotoCoro } from "./CoroGaleria"
+import PosterCongreso from "./PosterCongreso"
 
 /**
  * Sección «Coro» de `/events`: la ciudad que acoge el congreso.
@@ -119,35 +120,47 @@ export default async function CoroSection() {
   return (
     <section className="border-t border-outline-variant/40 bg-surface-bright py-14 md:py-20">
       <div className="mx-auto w-full max-w-container-max px-margin-mobile md:px-margin-desktop">
-        {/* ------------------------------------------------------- entrada */}
-        <div className="max-w-[46rem]">
-          <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary-container">
-            {t("eyebrow")}
-          </p>
-          <h2 className="mt-3 text-balance font-headline-lg text-[clamp(1.6rem,2.6vw,2.5rem)] font-bold leading-[1.12] text-on-surface">
-            {t("title")}
-          </h2>
-          <p className="mt-4 text-balance text-[clamp(0.95rem,1.1vw,1.1rem)] leading-[1.6] text-on-surface-variant">
-            {t("lead")}
-          </p>
-        </div>
+        {/* El cartel del congreso abre la sección en la columna izquierda y el
+            texto de Coro va a la derecha. En móvil el texto va primero y el
+            póster cierra el bloque. */}
+        <div className="grid gap-8 md:grid-cols-[22rem_minmax(0,1fr)] md:gap-12">
+          {/* La tarjeta se estira a la altura de la fila, así el póster y el
+              texto terminan a la misma altura; dentro, el cartel va centrado y
+              sin recortar. */}
+          <div className="order-2 overflow-hidden rounded-lg bg-white shadow-[0_18px_40px_rgba(7,68,105,0.12)] md:order-1 md:flex md:items-center">
+            <PosterCongreso />
+          </div>
 
-        {/* --------------------------------------------------------- datos */}
-        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-outline-variant/40 py-6 md:grid-cols-4">
-          {datos.map((d) => (
-            <div key={d.valor}>
-              <dt className="font-headline-md text-[clamp(1.05rem,1.35vw,1.35rem)] font-bold text-[#0031C7]">
-                {d.valor}
-              </dt>
-              <dd className="mt-1 text-[0.82rem] leading-[1.45] text-on-surface-variant">{d.etiqueta}</dd>
+          <div className="order-1 md:order-2">
+            {/* --------------------------------------------------- entrada */}
+            <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary-container">
+              {t("eyebrow")}
+            </p>
+            <h2 className="mt-3 text-balance font-headline-lg text-[clamp(1.6rem,2.6vw,2.5rem)] font-bold leading-[1.12] text-on-surface">
+              {t("title")}
+            </h2>
+            <p className="mt-4 text-balance text-[clamp(0.95rem,1.1vw,1.1rem)] leading-[1.6] text-on-surface-variant">
+              {t("lead")}
+            </p>
+
+            {/* ----------------------------------------------------- datos */}
+            <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-outline-variant/40 py-6 xl:grid-cols-4">
+              {datos.map((d) => (
+                <div key={d.valor}>
+                  <dt className="font-headline-md text-[clamp(1.05rem,1.35vw,1.35rem)] font-bold text-[#0031C7]">
+                    {d.valor}
+                  </dt>
+                  <dd className="mt-1 text-[0.82rem] leading-[1.45] text-on-surface-variant">{d.etiqueta}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* ----------------------------------------------------- texto */}
+            <div className="mt-8 grid gap-4 xl:grid-cols-2 xl:gap-10">
+              <p className="text-[0.95rem] leading-[1.65] text-on-surface-variant">{t("historia")}</p>
+              <p className="text-[0.95rem] leading-[1.65] text-on-surface-variant">{t("naturaleza")}</p>
             </div>
-          ))}
-        </dl>
-
-        {/* --------------------------------------------------------- texto */}
-        <div className="mt-8 grid gap-4 md:grid-cols-2 md:gap-10">
-          <p className="text-[0.95rem] leading-[1.65] text-on-surface-variant">{t("historia")}</p>
-          <p className="text-[0.95rem] leading-[1.65] text-on-surface-variant">{t("naturaleza")}</p>
+          </div>
         </div>
 
         {/* ------------------------------ fotos, carrusel y visor (cliente) */}
