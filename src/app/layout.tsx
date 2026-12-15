@@ -15,6 +15,7 @@ import LocaleSwitch from "@/components/LocaleSwitch"
 import VisitorTracker from "@/components/VisitorTracker"
 import IncompleteRegistrationBanner from "@/components/IncompleteRegistrationBanner"
 import AnalyticsGate from "@/components/AnalyticsGate"
+import AnimatedFavicon from "@/components/AnimatedFavicon"
 import JsonLd from "@/components/JsonLd"
 import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site"
 import { organizationSchema, websiteSchema, jsonLdGraph } from "@/lib/structured-data"
@@ -130,7 +131,7 @@ export default async function RootLayout({
       className={`${montserrat.variable} h-full antialiased`}
     >
       <head>
-        <link rel="icon" type="image/gif" href="/favicon.gif?v=1" />
+        <link rel="icon" type="image/gif" href="/favicon.gif?v=2" />
         <JsonLd data={SITE_JSON_LD} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-on-background selection:bg-primary-container selection:text-on-primary-container">
@@ -173,6 +174,7 @@ export default async function RootLayout({
           </FooterWrapper>
         </NextIntlClientProvider>
         <AnalyticsGate />
+        <AnimatedFavicon />
         <VisitorTracker />
       </body>
     </html>
