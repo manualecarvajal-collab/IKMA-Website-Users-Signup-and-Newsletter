@@ -34,7 +34,10 @@ export default async function TeachingsPage() {
     if (list.length < 4) list.push(v)
   }
 
-  if (!grupos || grupos.length === 0) {
+  // Un evento sin videos publicados no se muestra en el listado público.
+  const visibles = (grupos ?? []).filter((g) => (videoCount.get(g.id) ?? 0) > 0)
+
+  if (visibles.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <p className="font-body-md text-body-md text-on-surface-variant">{t("noTeachings")}</p>
@@ -51,7 +54,7 @@ export default async function TeachingsPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
-          {grupos.map((g: { id: string; nombre: string; slug: string }) => {
+          {visibles.map((g: { id: string; nombre: string; slug: string }) => {
             const previews = vidMap.get(g.id) ?? []
             return (
               <Link
@@ -63,12 +66,18 @@ export default async function TeachingsPage() {
                   {previews.length > 0 ? (
                     previews.slice(0, 4).map((v, i) => (
                       <div key={i} className="aspect-video bg-surface-container rounded overflow-hidden">
-                        <img
-                          src={v.imagen_preview || "/placeholder-thumbnail.webp"}
-                          alt=""
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
+                        {v.imagen_preview ? (
+                          <img
+                            src={v.imagen_preview}
+                            alt=""
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-surface-container-low">
+                            <Icon name="play_circle" size={28} className="text-on-surface-variant/30" />
+                          </div>
+                        )}
                       </div>
                     ))
                   ) : (

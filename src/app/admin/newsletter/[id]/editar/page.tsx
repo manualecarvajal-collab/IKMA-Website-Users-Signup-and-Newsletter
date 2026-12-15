@@ -23,6 +23,8 @@ export default async function EditarNewsletterPage(props: { params: Promise<{ id
       titulo={newsletter.titulo}
       contenido_html={newsletter.contenido_html}
       imagen_url={newsletter.imagen_url || ""}
+      audiencias={(newsletter.audiencias as ("registrados" | "estudiantes" | "residentes" | "licenciados" | "no_medicos")[] | null) ?? ["registrados"]}
+      scheduled_at={newsletter.scheduled_at ?? null}
       subscribers={recipients}
     />
   )

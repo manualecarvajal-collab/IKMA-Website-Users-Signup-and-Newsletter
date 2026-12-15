@@ -8,6 +8,18 @@ import { createClient, createAdminClient } from "@/lib/supabase/server"
 import { getEmbedUrls, guardarEmbedUrl } from "@/lib/supabase/video-content"
 import { extraerEmbedSrc } from "@/lib/video-embed"
 
+/** Reglas de acceso por video (migración 00062). */
+const ACCESOS = ["auto", "miembros", "miembros_estudiantes", "publico"] as const
+
+function accesoDe(formData: FormData): string {
+  const valor = String(formData.get("acceso") ?? "auto")
+  return (ACCESOS as readonly string[]).includes(valor) ? valor : "auto"
+}
+
+function faltaColumnaAcceso(error: { code?: string } | null): boolean {
+  return error?.code === "42703" || error?.code === "PGRST204"
+}
+
 // ─── GROUPS ─────────────────────────────────────────────
 
 export async function getGrupos() {
@@ -57,14 +69,39 @@ export async function updateGrupo(id: string, formData: FormData) {
 }
 
 export async function getVideosByGrupo(grupoId: string) {
+  await checkAdmin()
   const supabase = await createClient()
-  const { data } = await supabase
-    .from("videos")
-    .select("id, titulo, slug, descripcion, embed_url, imagen_preview, publicado, gratis, created_at, grupo_id, posicion")
-    .eq("grupo_id", grupoId)
-    .order("posicion", { ascending: true })
-    .order("created_at", { ascending: false })
-  const videos = data ?? []
+  const campos = "id, titulo, slug, descripcion, embed_url, imagen_preview, publicado, gratis, created_at, grupo_id, posicion, acceso"
+
+  type FilaVideo = {
+    id: string
+    titulo: string
+    slug: string
+    descripcion: string | null
+    embed_url: string | null
+    imagen_preview: string | null
+    publicado: boolean
+    gratis: boolean
+    created_at: string
+    grupo_id: string
+    posicion: number | null
+    acceso?: string | null
+  }
+
+  const consulta = (columnas: string) =>
+    supabase
+      .from("videos")
+      .select(columnas)
+      .eq("grupo_id", grupoId)
+      .order("posicion", { ascending: true })
+      .order("created_at", { ascending: false })
+
+  const primera = await consulta(campos)
+  let videos = (primera.data ?? []) as unknown as FilaVideo[]
+  if (primera.error && faltaColumnaAcceso(primera.error)) {
+    const segunda = await consulta(campos.replace(", acceso", ""))
+    videos = (segunda.data ?? []) as unknown as FilaVideo[]
+  }
 
   // El embed vive en `videos_contenido` (no legible por usuarios): el panel lo
   // recupera con el service role para poder mostrarlo y editarlo, y cae a la
@@ -107,8 +144,13 @@ export async function createVideo(formData: FormData) {
     publicado: formData.get("publicado") === "on",
     gratis: formData.get("gratis") === "on",
     grupo_id: grupoId,
+    acceso: accesoDe(formData),
   }
-  const { error } = await supabase.from("videos").insert(data)
+  let { error } = await supabase.from("videos").insert(data)
+  if (error && faltaColumnaAcceso(error)) {
+    const { acceso: _acceso, ...sinAcceso } = data
+    ;({ error } = await supabase.from("videos").insert(sinAcceso))
+  }
   if (error) return { error: error.message }
   await guardarEmbedUrl(await createAdminClient(), videoId, embedUrl)
   await registrarActividad(supabase, "video_creado", `Created teaching "${titulo}"`, "videos", slug)
@@ -131,8 +173,13 @@ export async function updateVideo(id: string, formData: FormData) {
     publicado: formData.get("publicado") === "on",
     gratis: formData.get("gratis") === "on",
     grupo_id: grupoId,
+    acceso: accesoDe(formData),
   }
-  const { error } = await supabase.from("videos").update(data).eq("id", id)
+  let { error } = await supabase.from("videos").update(data).eq("id", id)
+  if (error && faltaColumnaAcceso(error)) {
+    const { acceso: _acceso, ...sinAcceso } = data
+    ;({ error } = await supabase.from("videos").update(sinAcceso).eq("id", id))
+  }
   if (error) return { error: error.message }
   await guardarEmbedUrl(await createAdminClient(), id, embedUrl)
   await registrarActividad(supabase, "video_actualizado", `Updated teaching "${titulo}"`, "videos", slug)

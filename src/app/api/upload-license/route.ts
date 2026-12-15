@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No file name provided" }, { status: 400 })
     }
 
-    const allowed = ["application/pdf", "image/jpeg", "image/png", "image/jpg"]
+    const allowed = ["application/pdf", "image/jpeg", "image/png"]
     if (!allowed.includes(fileType)) {
       return NextResponse.json({ error: "Only PDF and image files are allowed" }, { status: 400 })
     }

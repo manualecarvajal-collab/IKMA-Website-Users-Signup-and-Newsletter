@@ -151,7 +151,13 @@ export async function deleteUser(userId: string): Promise<void> {
   // customer to a member, so an uncancelled subscription would keep charging
   // with no one able to notice. A failure is recorded in the snapshot and
   // retried by the pending-cancellations cron rather than blocking the admin.
-  const billing = await cancelCustomerSubscriptions(target?.stripe_customer_id ?? null)
+  let billing = { cancelled: [] as string[], failed: [] as { id: string; error: string }[] }
+  try {
+    billing = await cancelCustomerSubscriptions(target?.stripe_customer_id ?? null)
+  } catch (err) {
+    const error = err instanceof Error ? err.message : String(err)
+    billing = { cancelled: [], failed: [{ id: "stripe", error }] }
+  }
   const suscripcionCancelada = billing.failed.length === 0
   if (!suscripcionCancelada) {
     console.error("[deleteUser] Stripe no canceló; queda pendiente para el cron:", billing.failed)

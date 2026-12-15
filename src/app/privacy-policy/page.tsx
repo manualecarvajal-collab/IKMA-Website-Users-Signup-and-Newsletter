@@ -322,7 +322,7 @@ export default function PrivacyPolicyPage() {
                 9. Data Retention
               </h2>
               <p className="mb-2">
-                We retain personal information only for as long as necessary or the
+                We retain personal information only for as long as necessary for the
                 purposes outlined in this policy or required by law to:
               </p>
               <ul className="list-disc pl-5 space-y-1 mb-4">
@@ -560,7 +560,7 @@ export default function PrivacyPolicyPage() {
                 professionalism, transparency, and respect, consistent with our mission
                 of advancing health equity, education, innovation, and holistic
                 transformation in individuals, families, communities, and nations
-                according to biblical principals.
+                according to biblical principles.
               </p>
             </section>
           </div>

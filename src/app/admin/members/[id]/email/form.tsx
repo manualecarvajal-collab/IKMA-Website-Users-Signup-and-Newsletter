@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useState, useEffect } from "react"
+import { useActionState, useState, useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { sendMemberMessage } from "@/lib/supabase/email-actions"
 import { buildMembershipMessageHtml } from "@/lib/email-template"
@@ -24,18 +24,17 @@ export default function MemberEmailForm({
   const [state, action, pending] = useActionState(sendMemberMessage.bind(null, solicitudId), undefined)
   const [subject, setSubject] = useState("")
   const [contenido, setContenido] = useState("")
-  const [previewHtml, setPreviewHtml] = useState("")
   const [showPreview, setShowPreview] = useState(false)
 
-  useEffect(() => {
-    setPreviewHtml(
+  const previewHtml = useMemo(
+    () =>
       buildMembershipMessageHtml({
         nombre,
         lang,
         contenido_html: contenido || "<p>Your message will appear here...</p>",
-      })
-    )
-  }, [nombre, lang, contenido])
+      }),
+    [nombre, lang, contenido]
+  )
 
   const handleImageUpload = async (file: File): Promise<string> => {
     const resp = await fetch("/api/upload", {

@@ -21,15 +21,19 @@ export default function MemberActions({
 }) {
   const router = useRouter()
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const run = async (action: "approve" | "reject") => {
     if (action === "approve" && estado === "incompleta") {
       if (!window.confirm(WARNING)) return
     }
     setBusy(action)
+    setError(null)
     try {
-      if (action === "approve") await approveMembership(solicitudId)
-      else await rejectMembership(solicitudId)
+      const result = action === "approve" ? await approveMembership(solicitudId) : await rejectMembership(solicitudId)
+      if (result?.error) setError(result.error)
+    } catch {
+      setError("Could not update the application. Please try again.")
     } finally {
       setBusy(null)
       router.refresh()
@@ -38,6 +42,7 @@ export default function MemberActions({
 
   return (
     <>
+      {error && <span className="text-xs text-error" title={error}>!</span>}
       <button
         type="button"
         onClick={() => run("approve")}

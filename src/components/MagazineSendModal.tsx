@@ -79,7 +79,7 @@ export default function MagazineSendModal({
           <div>
             <h2 className="font-headline-md text-headline-md text-primary">Send Magazine</h2>
             <p className="font-body-md text-body-md text-on-surface-variant text-sm mt-1">
-              Select recipients for <span className="font-bold">"{revistaTitulo}"</span>
+              Select recipients for <span className="font-bold">&ldquo;{revistaTitulo}&rdquo;</span>
             </p>
           </div>
           <button 

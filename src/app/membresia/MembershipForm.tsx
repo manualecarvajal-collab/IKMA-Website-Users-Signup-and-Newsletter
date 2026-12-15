@@ -67,6 +67,7 @@ export default function MembershipForm({
   initialLastName = "",
   initialMemberType,
   initialRegion,
+  initialGradYear,
   isAuthenticated = true,
   initialStep = 1,
 }: {
@@ -75,6 +76,7 @@ export default function MembershipForm({
   initialLastName?: string
   initialMemberType?: number
   initialRegion?: string
+  initialGradYear?: string
   isAuthenticated?: boolean
   initialStep?: number
 }) {
@@ -84,6 +86,7 @@ export default function MembershipForm({
     ...initialForm,
     memberType: initialMemberType ?? 1,
     region: initialRegion ?? "",
+    gradYear: initialGradYear ?? "",
     email: initialEmail,
     firstName: initialFirstName,
     lastName: initialLastName,
@@ -141,7 +144,9 @@ export default function MembershipForm({
     // user still has to create their account (they land on step 2 afterwards).
     if (target === 2 && !validarPaso1()) return
     if (target > 1 && !isAuthenticated) {
-      window.location.href = `/registro?tipo=${form.memberType}&region=${form.region}`
+      const params = new URLSearchParams({ tipo: String(form.memberType), region: form.region })
+      if (form.gradYear) params.set("gradYear", form.gradYear)
+      window.location.href = `/registro?${params.toString()}`
       return
     }
     if (target === 3) {

@@ -14,14 +14,20 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false)
   const [checkingSession, setCheckingSession] = useState(true)
   const [accountCreated, setAccountCreated] = useState(false)
+  const [authError, setAuthError] = useState(false)
   const checkedRef = useRef(false)
 
-  // Show success banner when arriving from password creation
+  // Show success/error banner when arriving from auth callbacks
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    if (params.get("creada") !== "1") return
+    const isCreated = params.get("creada") === "1"
+    const hasError = !!params.get("error")
+    if (!isCreated && !hasError) return
     window.history.replaceState({}, "", "/login")
-    const id = window.setTimeout(() => setAccountCreated(true), 0)
+    const id = window.setTimeout(() => {
+      if (isCreated) setAccountCreated(true)
+      if (hasError) setAuthError(true)
+    }, 0)
     return () => window.clearTimeout(id)
   }, [])
 
@@ -43,13 +49,16 @@ export default function LoginPage() {
     }).catch(() => setCheckingSession(false))
 
     // Restore saved email from localStorage
-    try {
-      const stored = localStorage.getItem("ikma_saved_email")
-      if (stored) {
-        setSavedEmail(stored)
-        setRememberMe(true)
-      }
-    } catch {}
+    const restoreId = window.setTimeout(() => {
+      try {
+        const stored = localStorage.getItem("ikma_saved_email")
+        if (stored) {
+          setSavedEmail(stored)
+          setRememberMe(true)
+        }
+      } catch {}
+    }, 0)
+    return () => window.clearTimeout(restoreId)
   }, [])
 
   // Redirect on successful login
@@ -86,6 +95,11 @@ export default function LoginPage() {
           {accountCreated && (
             <div className="mb-6 bg-tertiary-fixed-dim rounded-md px-4 py-3">
               <p className="font-body-md text-body-md text-on-primary-fixed-variant">{t("passwordCreated")}</p>
+            </div>
+          )}
+          {authError && (
+            <div className="mb-6 bg-error-container/20 rounded-md px-4 py-3">
+              <p className="font-body-md text-body-md text-error">{t("authError")}</p>
             </div>
           )}
 

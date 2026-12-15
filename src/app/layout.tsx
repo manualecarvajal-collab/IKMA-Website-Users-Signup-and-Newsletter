@@ -14,8 +14,7 @@ import CookieConsent from "@/components/CookieConsent"
 import LocaleSwitch from "@/components/LocaleSwitch"
 import VisitorTracker from "@/components/VisitorTracker"
 import IncompleteRegistrationBanner from "@/components/IncompleteRegistrationBanner"
-import { Analytics } from "@vercel/analytics/next"
-import { SpeedInsights } from "@vercel/speed-insights/next"
+import AnalyticsGate from "@/components/AnalyticsGate"
 import JsonLd from "@/components/JsonLd"
 import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site"
 import { organizationSchema, websiteSchema, jsonLdGraph } from "@/lib/structured-data"
@@ -166,12 +165,15 @@ export default async function RootLayout({
           </FooterWrapper>
           <ToastContainer />
           <ChromeSitio>
-            <CookieConsent />
+            <FooterWrapper>
+              <CookieConsent />
+            </FooterWrapper>
           </ChromeSitio>
-          <LocaleSwitch />
+          <FooterWrapper>
+            <LocaleSwitch />
+          </FooterWrapper>
         </NextIntlClientProvider>
-        <SpeedInsights />
-        <Analytics />
+        <AnalyticsGate />
         <VisitorTracker />
       </body>
     </html>

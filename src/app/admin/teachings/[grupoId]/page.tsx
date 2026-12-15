@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { reordenarVideos } from "@/lib/supabase/admin-actions"
+import { getVideosByGrupo } from "@/lib/supabase/teachings-actions"
 import { VideoTable } from "./VideoTable"
 import { EditableGroupTitle } from "./EditableGroupTitle"
 import { GroupFreeToggle } from "./GroupFreeToggle"
@@ -13,12 +14,7 @@ export default async function AdminGrupoVideosPage(props: { params: Promise<{ gr
   const { data: grupo } = await supabase.from("grupos").select("*").eq("id", grupoId).single()
   if (!grupo) notFound()
 
-  const { data: videos } = await supabase
-    .from("videos")
-    .select("*")
-    .eq("grupo_id", grupoId)
-    .order("posicion", { ascending: true })
-    .order("created_at", { ascending: false })
+  const videos = await getVideosByGrupo(grupoId)
 
   return (
     <div className="p-4 sm:p-6 md:p-8">

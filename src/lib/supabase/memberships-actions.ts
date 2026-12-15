@@ -76,16 +76,21 @@ async function enviarCorreoDecision(admin: AdminClient, usuarioId: string, langu
   }
 }
 
-export async function approveMembership(id: string): Promise<void> {
+export async function approveMembership(id: string): Promise<{ error?: string }> {
   const { supabase } = await checkAdmin()
   const admin = await createAdminClient()
-  const { data: solicitud } = await admin
+  const { data: solicitud, error: readError } = await admin
     .from("solicitudes_membresia")
     .select("usuario_id, tipo_miembro, language")
     .eq("id", id)
     .single()
-  await admin.from("solicitudes_membresia").update({ estado: "aprobada" }).eq("id", id)
-  if (solicitud?.usuario_id) {
+  if (readError || !solicitud) return { error: "Application not found" }
+  const { error: updateError } = await admin.from("solicitudes_membresia").update({ estado: "aprobada" }).eq("id", id)
+  if (updateError) {
+    console.error("[memberships-actions] approve error:", updateError.message)
+    return { error: "Could not update the application. Please try again." }
+  }
+  if (solicitud.usuario_id) {
     if (solicitud.tipo_miembro === 3) {
       // Student: activates the free plan, NOT the paid subscription
       await admin.from("perfiles").update({ membresia_gratis: true }).eq("id", solicitud.usuario_id)
@@ -96,26 +101,33 @@ export async function approveMembership(id: string): Promise<void> {
   }
   await registrarActividad(supabase, "membresia_aprobada", `Membership ${id.slice(0, 8)} approved`, "solicitudes_membresia", id)
   revalidatePath("/admin/members")
+  return {}
 }
 
-export async function rejectMembership(id: string): Promise<void> {
+export async function rejectMembership(id: string): Promise<{ error?: string }> {
   const { supabase } = await checkAdmin()
   const admin = await createAdminClient()
-  const { data: solicitud } = await admin
+  const { data: solicitud, error: readError } = await admin
     .from("solicitudes_membresia")
     .select("usuario_id, tipo_miembro, language")
     .eq("id", id)
     .single()
-  await admin.from("solicitudes_membresia").update({ estado: "rechazada" }).eq("id", id)
+  if (readError || !solicitud) return { error: "Application not found" }
+  const { error: updateError } = await admin.from("solicitudes_membresia").update({ estado: "rechazada" }).eq("id", id)
+  if (updateError) {
+    console.error("[memberships-actions] reject error:", updateError.message)
+    return { error: "Could not update the application. Please try again." }
+  }
   // Revoking access also stops the money: a rejected applicant must not keep
   // paying. The helper checks the remaining applications first, so rejecting a
   // duplicate row never cancels the subscription of an approved member.
-  if (solicitud?.usuario_id) {
+  if (solicitud.usuario_id) {
     await revocarAccesoYCobro(admin, solicitud.usuario_id)
     await enviarCorreoDecision(admin, solicitud.usuario_id, solicitud.language, "rechazada")
   }
   await registrarActividad(supabase, "membresia_rechazada", `Membership ${id.slice(0, 8)} rejected`, "solicitudes_membresia", id)
   revalidatePath("/admin/members")
+  return {}
 }
 
 export async function deleteMembership(id: string): Promise<void> {
@@ -131,7 +143,11 @@ export async function deleteMembership(id: string): Promise<void> {
     .eq("id", id)
     .single()
 
-  await admin.from("solicitudes_membresia").delete().eq("id", id)
+  const { error: deleteError } = await admin.from("solicitudes_membresia").delete().eq("id", id)
+  if (deleteError) {
+    console.error("[memberships-actions] delete error:", deleteError.message)
+    return
+  }
 
   if (solicitud?.usuario_id && ["aprobada", "pagada"].includes(solicitud.estado ?? "")) {
     await revocarAccesoYCobro(admin, solicitud.usuario_id)

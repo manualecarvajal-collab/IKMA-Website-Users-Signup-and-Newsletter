@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { esMembresiaGratisUsuario } from "@/lib/supabase/free-membership"
+import { getArticleContent } from "@/lib/supabase/article-content"
 import { getTranslations, getLocale } from "next-intl/server"
 import ArticleContent from "@/components/ArticleContent"
 import DownloadPopup from "@/components/DownloadPopup"
@@ -82,10 +83,17 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   if (!article) notFound()
 
+  const contenidoPrivado = await getArticleContent(
+    article.id as string,
+    article.contenido_html as string | null,
+    article.contenido_html_es as string | null
+  )
+  const articulo = { ...article, ...contenidoPrivado }
+
   // Localized fields
-  const articleTitle = l10n(article, "titulo", "titulo_es", locale) as string
-  const articleSummary = l10n(article, "resumen", "resumen_es", locale) as string | null
-  const articleContent = l10n(article, "contenido_html", "contenido_html_es", locale) as string | null
+  const articleTitle = l10n(articulo, "titulo", "titulo_es", locale) as string
+  const articleSummary = l10n(articulo, "resumen", "resumen_es", locale) as string | null
+  const articleContent = l10n(articulo, "contenido_html", "contenido_html_es", locale) as string | null
 
   const relatedArticles = await getRelatedArticles(slug)
 
@@ -99,7 +107,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const latestMagazineId = magazines?.[0]?.id
 
   const authorAvatar = article.autor_avatar_url ||
-    `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(article.autor_nombre || "IKMA")}&backgroundColor=074469&textColor=ffffff`
+    `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent((article.autor_nombre as string) || "IKMA")}&backgroundColor=074469&textColor=ffffff`
 
   // Server-side paywall — subscribers get full access, free users get last 4 articles
   const isSubscribed = !!perfil?.suscripcion_activa
@@ -116,8 +124,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     puedeVerCompleto = latestSlugs.includes(slug)
   }
 
+  const finPrimerParrafo = articleContent ? articleContent.indexOf("</p>") : -1
   const primerParrafo = articleContent
-    ? articleContent.slice(0, Math.max(articleContent.indexOf("</p>") + 4, 0))
+    ? finPrimerParrafo === -1
+      ? articleContent
+      : articleContent.slice(0, finPrimerParrafo + 4)
     : null
   const contenidoAEnviar = puedeVerCompleto ? articleContent : primerParrafo
 

@@ -237,7 +237,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
             {mainArticle ? (
               <Link
-                href={`/revista/${mainArticle.slug}`}
+                href={`/blog/${mainArticle.slug}`}
                 className="flex flex-col group cursor-pointer"
               >
                 <div className="w-full h-64 rounded-lg overflow-hidden mb-6 bg-surface-variant shadow-sm relative group-hover:shadow-[0_20px_20px_0_rgba(7,68,105,0.04)] group-hover:-translate-y-1 transition-all duration-300">
@@ -274,7 +274,7 @@ export default async function HomePage() {
               {sideArticles.map((article) => (
                 <Link
                   key={article.id}
-                  href={`/revista/${article.slug}`}
+                  href={`/blog/${article.slug}`}
                   className="flex space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-lg hover:bg-surface-container transition-colors cursor-pointer group"
                 >
                   <div className="w-20 sm:w-24 h-20 sm:h-24 rounded-lg overflow-hidden flex-shrink-0 bg-surface-variant">
@@ -305,7 +305,7 @@ export default async function HomePage() {
           </div>
           <div className="mt-10 text-center">
             <Link
-              href="/revista"
+              href="/blog"
               className="bg-surface-container-high text-on-surface font-label-bold text-label-bold px-8 py-3.5 rounded-lg hover:bg-surface-container-highest transition-all inline-block"
             >
               {tHome("viewAllArticles")}

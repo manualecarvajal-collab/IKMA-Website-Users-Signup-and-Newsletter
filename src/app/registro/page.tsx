@@ -13,12 +13,15 @@ export default function RegistroPage() {
   const searchParams = useSearchParams()
   const tipo = searchParams.get("tipo") ?? ""
   const region = searchParams.get("region") ?? ""
+  const gradYear = searchParams.get("gradYear") ?? ""
 
+  const membershipParams = new URLSearchParams({ step: "2" })
+  if (tipo) membershipParams.set("tipo", tipo)
+  if (region) membershipParams.set("region", region)
+  if (gradYear) membershipParams.set("gradYear", gradYear)
   const membershipNext = tipo === "3"
     ? "/membresia/estudiante"
-    : tipo
-      ? `/membresia?step=2&tipo=${tipo}&region=${region || "A"}`
-      : "/membresia?step=2"
+    : `/membresia?${membershipParams.toString()}`
 
   const [state, action, pending] = useActionState(signup, undefined)
 
@@ -40,6 +43,7 @@ export default function RegistroPage() {
           <form action={action} className="space-y-6">
             <input type="hidden" name="tipo" value={tipo} />
             <input type="hidden" name="region" value={region} />
+            <input type="hidden" name="gradYear" value={gradYear} />
             <div>
               <label className="block font-label-bold text-label-bold text-on-surface mb-2" htmlFor="nombre_completo">
                 {t("fullName")}
@@ -75,7 +79,7 @@ export default function RegistroPage() {
                 name="password"
                 placeholder={t("passwordPlaceholder")}
                 required
-                minLength={6}
+                minLength={8}
               />
             </div>
 

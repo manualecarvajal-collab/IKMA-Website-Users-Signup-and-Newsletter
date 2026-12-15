@@ -14,9 +14,14 @@ export const metadata: Metadata = pageSeo({
 
 const BASE = "https://lh3.googleusercontent.com/aida-public/";
 
-export default async function DoctorsPage() {
+export default async function DoctorsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ especialidad?: string }>
+}) {
   const t = await getTranslations("Doctors")
   const supabase = await createClient();
+  const params = (await searchParams) ?? {};
 
   const { data: dbDoctors } = await supabase
     .from("doctores")
@@ -29,6 +34,12 @@ export default async function DoctorsPage() {
     t("allSpecialty"),
     ...new Set(doctors.map((d) => d.especialidad_principal)),
   ];
+  const selectedSpecialty = params.especialidad && specialties.includes(params.especialidad)
+    ? params.especialidad
+    : t("allSpecialty");
+  const filteredDoctors = selectedSpecialty === t("allSpecialty")
+    ? doctors
+    : doctors.filter((d) => d.especialidad_principal === selectedSpecialty);
 
   return (
     <>
@@ -53,16 +64,17 @@ export default async function DoctorsPage() {
           </div>
           <div className="flex gap-2 md:gap-4 overflow-x-auto pb-2 md:pb-0 -mx-margin-mobile md:mx-0 px-margin-mobile md:px-0 scrollbar-none">
             {specialties.map((s) => (
-              <button
+              <Link
                 key={s}
+                href={s === t("allSpecialty") ? "/doctores" : `/doctores?especialidad=${encodeURIComponent(s)}`}
                 className={
-                  s === t("allSpecialty")
+                  s === selectedSpecialty
                     ? "bg-primary text-on-primary font-label-bold text-label-bold px-4 py-2 rounded-full shadow-[0_20px_20px_0_rgba(7,68,105,0.04)] transition-all cursor-pointer shrink-0"
                     : "bg-surface-container text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container font-label-bold text-label-bold px-4 py-2 rounded-full transition-all border border-outline-variant/50 cursor-pointer shrink-0"
                 }
               >
                 {s}
-              </button>
+              </Link>
             ))}
           </div>
         </div>
@@ -71,7 +83,7 @@ export default async function DoctorsPage() {
       <section className="py-12 md:py-section-padding">
         <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
-            {doctors.map((doc) => (
+            {filteredDoctors.map((doc) => (
               <article
                 key={doc.id}
                 className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_4px_20px_0_rgba(7,68,105,0.03)] border border-outline-variant/10 hover:-translate-y-1 transition-transform duration-300 flex flex-col group"
@@ -116,12 +128,7 @@ export default async function DoctorsPage() {
               </article>
             ))}
           </div>
-          <div className="mt-16 text-center">
-            <button className="bg-surface-container-high text-on-surface-variant font-label-bold text-label-bold px-8 py-3 rounded-lg hover:bg-outline-variant/30 transition-colors shadow-sm inline-flex items-center gap-2 cursor-pointer">
-              {t("loadMore")}
-              <Icon name="expand_more" size={14} />
-            </button>
-          </div>
+
         </div>
       </section>
     </>

@@ -14,6 +14,7 @@ interface Video {
   publicado: boolean
   gratis: boolean
   grupo_id: string
+  acceso?: string | null
 }
 
 export function VideoForm({
@@ -64,6 +65,20 @@ export function VideoForm({
       </div>
 
       <ImageUpload name="imagen_preview" defaultValue={video?.imagen_preview} label="Preview Image (thumbnail)" />
+
+      <div>
+        <label className="block font-label-bold text-label-sm text-on-surface-variant mb-1.5">Access</label>
+        <select name="acceso" defaultValue={video?.acceso ?? "auto"}
+          className="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30">
+          <option value="auto">Auto (group rule: subscribers, free videos, free groups)</option>
+          <option value="miembros">Members only</option>
+          <option value="miembros_estudiantes">Members and students</option>
+          <option value="publico">Public (anyone)</option>
+        </select>
+        <p className="font-body-md text-body-md text-on-surface-variant text-sm mt-1">
+          Students are approved free memberships (type 3). Members are paid subscribers.
+        </p>
+      </div>
 
       <div className="flex items-center gap-3">
         <input name="publicado" type="checkbox" defaultChecked={video?.publicado ?? false} className="w-4 h-4 rounded border-outline-variant/50 text-primary focus:ring-primary/30" />

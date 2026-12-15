@@ -10,6 +10,7 @@ import Icon from "@/components/Icon"
 import VideoPaywall from "./VideoPaywall"
 import { formatDate } from "@/lib/date"
 import { pageSeo } from "@/lib/seo"
+import { puedeVerVideo } from "@/lib/teachings-access"
 
 // El embed no se selecciona aquí: vive en `videos_contenido` (no legible por
 // usuarios) y se pide al servidor solo cuando el visitante puede ver el video.
@@ -23,21 +24,32 @@ interface Video {
   imagen_preview: string | null
   publicado: boolean
   gratis: boolean
+  /** Regla de acceso por video (ver migración 00062). */
+  acceso: string | null
   created_at: string
   grupo_id: string
 }
 
-const CAMPOS_VIDEO = "id, titulo, slug, descripcion, embed_url, imagen_preview, publicado, gratis, created_at, grupo_id"
+const CAMPOS_VIDEO = "id, titulo, slug, descripcion, embed_url, imagen_preview, publicado, gratis, created_at, grupo_id, acceso"
+const CAMPOS_VIDEO_LEGADO = "id, titulo, slug, descripcion, embed_url, imagen_preview, publicado, gratis, created_at, grupo_id"
 
 async function getVideo(slug: string, grupoId: string): Promise<Video | null> {
   const supabase = await createClient()
-  const { data } = await supabase
-    .from("videos")
-    .select(CAMPOS_VIDEO)
-    .eq("slug", slug)
-    .eq("grupo_id", grupoId)
-    .eq("publicado", true)
-    .single()
+  const consulta = (campos: string) =>
+    supabase
+      .from("videos")
+      .select(campos)
+      .eq("slug", slug)
+      .eq("grupo_id", grupoId)
+      .eq("publicado", true)
+      .single()
+
+  const primera = await consulta(CAMPOS_VIDEO)
+  let data = primera.data
+  // Código desplegado antes de aplicar la migración 00062.
+  if (primera.error && (primera.error.code === "42703" || primera.error.code === "PGRST204")) {
+    data = (await consulta(CAMPOS_VIDEO_LEGADO)).data
+  }
   return data as Video | null
 }
 
@@ -45,7 +57,7 @@ async function getRelated(grupoId: string, currentId: string): Promise<Video[]> 
   const supabase = await createClient()
   const { data } = await supabase
     .from("videos")
-    .select(CAMPOS_VIDEO)
+    .select(CAMPOS_VIDEO_LEGADO)
     .eq("grupo_id", grupoId)
     .eq("publicado", true)
     .neq("id", currentId)
@@ -93,9 +105,13 @@ export default async function TeachingPage({ params }: { params: Promise<{ grupo
   const video = await getVideo(videoSlug, grupo.id)
   if (!video) notFound()
 
-  // Paid subscribers: everything. Free members: videos marked gratis or in a gratis group.
-  // Anonymous visitors: only videos marked gratis.
-  const canWatch = isSubscribed || !!video.gratis || (esFree && !!grupo.gratis)
+  const canWatch = puedeVerVideo({
+    acceso: video.acceso,
+    isSubscribed,
+    esFree,
+    videoGratis: !!video.gratis,
+    grupoGratis: !!grupo.gratis,
+  })
 
   // Solo se entrega la URL de reproducción a quien puede ver el video: antes
   // viajaba en el HTML/JSON de la página (y en toda la API pública) para todos.

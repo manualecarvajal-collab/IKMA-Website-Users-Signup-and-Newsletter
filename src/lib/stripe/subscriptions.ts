@@ -68,10 +68,22 @@ export async function cancelCustomerSubscriptions(
   options: { atPeriodEnd?: boolean; client?: StripeClient } = {}
 ): Promise<BillingActionResult> {
   const result: BillingActionResult = { cancelled: [], failed: [] }
+  if (!customerId) return result
   const stripe = options.client ?? getStripe()
-  if (!stripe || !customerId) return result
+  if (!stripe) {
+    return { cancelled: [], failed: [{ id: "stripe", error: "Payment not configured" }] }
+  }
 
-  for (const sub of await listLiveSubscriptions(customerId, stripe)) {
+  let subs: Stripe.Subscription[]
+  try {
+    subs = await listLiveSubscriptions(customerId, stripe)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    console.error(`[stripe] could not list subscriptions for ${customerId}:`, message)
+    return { cancelled: [], failed: [{ id: "list", error: message }] }
+  }
+
+  for (const sub of subs) {
     try {
       if (options.atPeriodEnd) {
         // Already scheduled to end: nothing to do, and it counts as cancelled.

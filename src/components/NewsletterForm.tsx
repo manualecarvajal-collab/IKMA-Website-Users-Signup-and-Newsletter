@@ -10,6 +10,20 @@ import Icon from "@/components/Icon"
 import RecipientsConfirmModal from "@/components/RecipientsConfirmModal"
 import { AUDIENCE_OPTIONS, filterByAudiences, type Audience, type Recipient } from "@/lib/newsletter-audiences"
 
+function toLocalDateTime(value: string | null | undefined): string {
+  if (!value) return ""
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return ""
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function toUtcIso(localValue: string): string {
+  if (!localValue) return ""
+  const d = new Date(localValue)
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString()
+}
+
 export default function NewsletterForm({
   id,
   recipients,
@@ -18,6 +32,8 @@ export default function NewsletterForm({
   initialTitulo = "",
   initialContenido = "",
   initialImagen = "",
+  initialAudiencias,
+  initialScheduledAt = null,
 }: {
   id?: string
   recipients: Recipient[]
@@ -26,6 +42,8 @@ export default function NewsletterForm({
   initialTitulo?: string
   initialContenido?: string
   initialImagen?: string
+  initialAudiencias?: Audience[]
+  initialScheduledAt?: string | null
 }) {
   const t = useTranslations("Admin")
   const router = useRouter()
@@ -36,8 +54,10 @@ export default function NewsletterForm({
   const [imagenUrl, setImagenUrl] = useState(initialImagen)
   const [showPreview, setShowPreview] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
-  const [audiencias, setAudiencias] = useState<Audience[]>(["registrados"])
-  const [scheduledAt, setScheduledAt] = useState("")
+  const [audiencias, setAudiencias] = useState<Audience[]>(
+    initialAudiencias && initialAudiencias.length ? initialAudiencias : ["registrados"]
+  )
+  const [scheduledAt, setScheduledAt] = useState(() => toLocalDateTime(initialScheduledAt))
   const formRef = useRef<HTMLFormElement>(null)
   const draftFormRef = useRef<HTMLFormElement>(null)
 
@@ -84,12 +104,15 @@ export default function NewsletterForm({
 
   const isSuccess = state?.success || draftState?.success
   const errorMsg = state?.error || draftState?.error
+  const successTitle = draftState?.success
+    ? t("newsletterDraftSaved") || "Draft saved"
+    : t("newsletterSent") || "Newsletter Sent!"
 
   if (isSuccess) {
     return (
       <div className="p-6 md:p-8 max-w-5xl mx-auto text-center py-24">
         <Icon name="check_circle" size={60} className="text-primary mb-4" />
-        <h2 className="font-headline-lg text-headline-lg text-primary mb-2">{t("newsletterSent") || "Newsletter Sent!"}</h2>
+        <h2 className="font-headline-lg text-headline-lg text-primary mb-2">{successTitle}</h2>
         <p className="font-body-md text-body-md text-on-surface-variant mb-8">{isSuccess}</p>
         <button
           onClick={() => router.push("/admin/newsletter")}
@@ -139,7 +162,7 @@ export default function NewsletterForm({
             <input type="hidden" name="contenido_html" value={contenido} />
             <input type="hidden" name="imagen_url" value={imagenUrl} />
             <input type="hidden" name="audiencias" value={audiencias.join(",")} />
-            <input type="hidden" name="scheduled_at" value={scheduledAt} />
+            <input type="hidden" name="scheduled_at" value={toUtcIso(scheduledAt)} />
 
             <div className="bg-surface rounded-xl p-6 border border-outline-variant/20 space-y-6">
               <div>
@@ -244,7 +267,7 @@ export default function NewsletterForm({
                 type="datetime-local"
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
-                min={new Date().toISOString().slice(0, 16)}
+                min={toLocalDateTime(new Date().toISOString())}
                 className="rounded-md bg-surface border border-outline-variant text-on-surface py-3 px-4 focus:border-primary focus:ring-0 transition-colors"
               />
             </div>
@@ -267,6 +290,7 @@ export default function NewsletterForm({
 
           {/* Save Draft form (separate to use different action) */}
           <form ref={draftFormRef} action={draftAction} className="mt-3">
+            {id && <input type="hidden" name="newsletter_id" value={id} />}
             <input type="hidden" name="titulo" value={titulo} />
             <input type="hidden" name="contenido_html" value={contenido} />
             <input type="hidden" name="imagen_url" value={imagenUrl} />

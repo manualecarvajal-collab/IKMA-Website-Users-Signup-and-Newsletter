@@ -16,6 +16,8 @@ export async function signup(
   const password = formData.get("password") as string
   const tipo = (formData.get("tipo") as string) ?? ""
   const region = (formData.get("region") as string) ?? ""
+  const gradYearRaw = (formData.get("gradYear") as string) ?? ""
+  const gradYear = /^\d{4}$/.test(gradYearRaw) ? gradYearRaw : ""
 
   const passwordError = validatePassword(password)
   if (passwordError) return { error: passwordError }
@@ -24,6 +26,7 @@ export async function signup(
   const redirectParams = new URLSearchParams({ step: "2" })
   if (tipo) redirectParams.set("tipo", tipo)
   if (region) redirectParams.set("region", region)
+  if (gradYear) redirectParams.set("gradYear", gradYear)
   const studentNext = tipo === "3" ? "/membresia/estudiante" : null
 
   const { data, error } = await supabase.auth.signUp({
@@ -53,13 +56,14 @@ export async function signup(
     const params = new URLSearchParams({ flow: "signup", email })
     if (tipo) params.set("tipo", tipo)
     if (region) params.set("region", region)
+    if (gradYear) params.set("gradYear", gradYear)
     redirect(`/verificar-codigo?${params.toString()}`)
   }
 
   revalidatePath("/", "layout")
   return {
     success: "ok",
-    next: studentNext ?? `/membresia?step=2&tipo=${tipo}&region=${region || "A"}`,
+    next: studentNext ?? `/membresia?${redirectParams.toString()}`,
   }
 }
 
@@ -125,6 +129,8 @@ export async function verificarCodigo(prevState: { error?: string } | undefined,
   const flow = (formData.get("flow") as string) || "recovery"
   const tipo = (formData.get("tipo") as string) ?? ""
   const region = (formData.get("region") as string) ?? ""
+  const gradYearRaw = (formData.get("gradYear") as string) ?? ""
+  const gradYear = /^\d{4}$/.test(gradYearRaw) ? gradYearRaw : ""
 
   if (!email || !token) {
     return { error: "Enter your email and the code from the email." }
@@ -152,6 +158,7 @@ export async function verificarCodigo(prevState: { error?: string } | undefined,
     const params = new URLSearchParams({ step: "2" })
     if (tipo) params.set("tipo", tipo)
     if (region) params.set("region", region)
+    if (gradYear) params.set("gradYear", gradYear)
     redirect(`/membresia?${params.toString()}`)
   }
 

@@ -1,20 +1,18 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/server"
-import { listAllAuthUsers } from "@/lib/supabase/auth-users"
+import { findAuthUserByEmail } from "@/lib/supabase/auth-users"
+import { emailDeTokenBaja } from "@/lib/unsubscribe"
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const email = searchParams.get("email")
+  const email = emailDeTokenBaja(searchParams.get("token"))
 
   if (!email) {
-    return new Response("Missing email parameter", { status: 400 })
+    return new Response("Invalid or expired unsubscribe link", { status: 400 })
   }
 
   const admin = await createAdminClient()
-
-  // Find user by email via auth admin API
-  const authUsers = await listAllAuthUsers(admin)
-  const user = authUsers.find((u) => u.email === email)
+  const user = await findAuthUserByEmail(admin, email)
 
   if (user) {
     await admin

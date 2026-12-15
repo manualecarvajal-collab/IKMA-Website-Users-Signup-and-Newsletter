@@ -10,11 +10,13 @@ export default function VerificarCodigoForm({
   flow = "recovery",
   initialTipo = "",
   initialRegion = "",
+  initialGradYear = "",
 }: {
   initialEmail: string
   flow?: string
   initialTipo?: string
   initialRegion?: string
+  initialGradYear?: string
 }) {
   const [state, action, pending] = useActionState(verificarCodigo, undefined)
   const [token, setToken] = useState("")
@@ -39,6 +41,7 @@ export default function VerificarCodigoForm({
             <input type="hidden" name="flow" value={flow} />
             <input type="hidden" name="tipo" value={initialTipo} />
             <input type="hidden" name="region" value={initialRegion} />
+            <input type="hidden" name="gradYear" value={initialGradYear} />
 
             <div>
               <label className="block font-label-bold text-label-bold text-on-surface mb-2" htmlFor="email">

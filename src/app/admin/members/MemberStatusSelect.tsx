@@ -24,6 +24,7 @@ export default function MemberStatusSelect({
   const t = useTranslations("Admin")
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const label = (e: string) => t(`memberStatuses.${e}`) || e
 
@@ -41,10 +42,16 @@ export default function MemberStatusSelect({
   const apply = async (target: string) => {
     setBusy(true)
     setOpen(false)
-    if (target === "aprobada") await approveMembership(solicitudId)
-    else await rejectMembership(solicitudId)
-    setBusy(false)
-    router.refresh()
+    setError(null)
+    try {
+      const result = target === "aprobada" ? await approveMembership(solicitudId) : await rejectMembership(solicitudId)
+      if (result?.error) setError(result.error)
+    } catch {
+      setError("Could not update the application. Please try again.")
+    } finally {
+      setBusy(false)
+      router.refresh()
+    }
   }
 
   return (
@@ -61,6 +68,11 @@ export default function MemberStatusSelect({
         <Icon name={open ? "expand_less" : "expand_more"} size={14} />
       </button>
 
+      {error && (
+        <p className="absolute left-0 top-full mt-1 z-10 w-56 rounded-md bg-error-container px-2 py-1 text-[11px] text-error shadow">
+          {error}
+        </p>
+      )}
       {open && (
         <div className="absolute right-0 top-full mt-1 z-20 w-36 bg-white rounded-lg border border-outline-variant/30 shadow-lg overflow-hidden">
           {options.map((opt) => (

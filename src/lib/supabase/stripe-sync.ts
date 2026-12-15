@@ -91,20 +91,28 @@ export async function aplicarAcceso(
   userId: string,
   cobroAlDia: boolean,
   motivo: string
-): Promise<{ acceso: boolean; cambio: boolean }> {
-  const { data: aprobadas } = await admin
+): Promise<{ acceso: boolean; cambio: boolean; error?: string }> {
+  const { data: aprobadas, error: errorAprobadas } = await admin
     .from("solicitudes_membresia")
     .select("tipo_miembro, estado")
     .eq("usuario_id", userId)
     .eq("estado", "aprobada")
+  if (errorAprobadas) {
+    console.error("[stripe-sync] no se pudieron leer las solicitudes:", errorAprobadas.message)
+    return { acceso: false, cambio: false, error: errorAprobadas.message }
+  }
 
   const acceso = hasAprobacionPagada(aprobadas ?? [])
 
-  const { data: perfil } = await admin
+  const { data: perfil, error: errorPerfil } = await admin
     .from("perfiles")
     .select("suscripcion_activa, nombre_completo")
     .eq("id", userId)
     .maybeSingle()
+  if (errorPerfil) {
+    console.error("[stripe-sync] no se pudo leer el perfil:", errorPerfil.message)
+    return { acceso: false, cambio: false, error: errorPerfil.message }
+  }
 
   // Sin aprobación del admin no hay nada que dar ni que quitar: un solicitante
   // que acaba de pagar sigue esperando su revisión manual.
@@ -118,7 +126,7 @@ export async function aplicarAcceso(
     .eq("id", userId)
   if (error) {
     console.error("[stripe-sync] no se pudo actualizar el acceso:", error.message)
-    return { acceso: nuevoAcceso, cambio: false }
+    return { acceso: nuevoAcceso, cambio: false, error: error.message }
   }
 
   await admin.from("actividad_admin").insert({

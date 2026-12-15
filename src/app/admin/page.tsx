@@ -81,6 +81,8 @@ export default async function AdminDashboard() {
   // Activity chart: page visits per day for last 14 days.
   // Se agrega en la DB (view visitas_por_dia) para no chocar con el
   // límite de 1000 filas por query.
+  // Server component por petición: la fecha actual es intencional y estable en este render.
+  // eslint-disable-next-line react-hooks/purity
   const catorceDias = new Date(Date.now() - 13 * 86400000).toISOString().slice(0, 10)
   const { data: visitasChart } = await admin
     .from("visitas_por_dia")
@@ -93,6 +95,7 @@ export default async function AdminDashboard() {
   })
 
   const dias = Array.from({ length: 14 }, (_, i) =>
+    // eslint-disable-next-line react-hooks/purity
     new Date(Date.now() - (13 - i) * 86400000).toISOString().slice(0, 10)
   )
   // ponytail: eje Y fijo 0-1000 (250/500/750), barras cap al 100%

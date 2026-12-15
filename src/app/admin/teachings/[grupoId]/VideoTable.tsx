@@ -11,9 +11,17 @@ interface Video {
   id: string
   titulo: string
   slug: string
-  embed_url: string
+  embed_url: string | null
   publicado: boolean
   created_at: string
+  acceso?: string | null
+}
+
+const ACCESO: Record<string, { label: string; clase: string }> = {
+  auto: { label: "Auto", clase: "bg-gray-100 text-gray-600" },
+  miembros: { label: "Members", clase: "bg-indigo-100 text-indigo-800" },
+  miembros_estudiantes: { label: "Members + students", clase: "bg-emerald-100 text-emerald-800" },
+  publico: { label: "Public", clase: "bg-amber-100 text-amber-800" },
 }
 
 export function VideoTable({
@@ -95,6 +103,9 @@ export function VideoTable({
               <td className="px-6 py-4">
                 <p className="font-label-bold text-label-bold text-on-surface notranslate">{v.titulo}</p>
                 <p className="font-body-md text-body-md text-on-surface-variant text-sm mt-0.5">/{v.slug}</p>
+                <span className={`inline-block mt-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${(ACCESO[v.acceso ?? "auto"] ?? ACCESO.auto).clase}`}>
+                  {(ACCESO[v.acceso ?? "auto"] ?? ACCESO.auto).label}
+                </span>
               </td>
               <td className="px-6 py-4 hidden md:table-cell">
                 <span className="font-body-md text-body-md text-on-surface-variant text-sm truncate block max-w-[200px]">{v.embed_url}</span>

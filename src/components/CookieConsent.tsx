@@ -13,14 +13,17 @@ export default function CookieConsent() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("cookie-consent")
-      if (!raw) return setVisible(true)
-      const parsed = JSON.parse(raw) as StoredConsent
-      if (!parsed || parsed.version !== COOKIE_VERSION) setVisible(true)
-    } catch {
-      setVisible(true)
-    }
+    const id = window.setTimeout(() => {
+      try {
+        const raw = localStorage.getItem("cookie-consent")
+        if (!raw) return setVisible(true)
+        const parsed = JSON.parse(raw) as StoredConsent
+        if (!parsed || parsed.version !== COOKIE_VERSION) setVisible(true)
+      } catch {
+        setVisible(true)
+      }
+    }, 0)
+    return () => window.clearTimeout(id)
   }, [])
 
   const storeConsent = (status: ConsentStatus) => {
@@ -28,6 +31,7 @@ export default function CookieConsent() {
       "cookie-consent",
       JSON.stringify({ status, version: COOKIE_VERSION })
     )
+    window.dispatchEvent(new Event("ikma-consent"))
     setVisible(false)
   }
 

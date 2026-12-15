@@ -10,6 +10,10 @@ const LANGUAGES = [
   { code: "es", label: "ES" },
 ]
 
+function guardarLocale(code: string) {
+  document.cookie = `NEXT_LOCALE=${code}; path=/; max-age=31536000`
+}
+
 export default function LocaleSwitch() {
   const locale = useLocale()
   const pathname = usePathname()
@@ -29,7 +33,7 @@ export default function LocaleSwitch() {
 
   const switchLocale = (code: string) => {
     if (code === currentLocale) { setOpen(false); return }
-    document.cookie = `NEXT_LOCALE=${code}; path=/; max-age=31536000`
+    guardarLocale(code)
     window.location.reload()
   }
 

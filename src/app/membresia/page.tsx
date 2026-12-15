@@ -19,7 +19,7 @@ const REGIONES_VALIDAS = ["A", "B"]
 export default async function MembresiaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tipo?: string; region?: string; step?: string }>
+  searchParams: Promise<{ tipo?: string; region?: string; step?: string; gradYear?: string }>
 }) {
   const supabase = await createClient()
   const {
@@ -29,11 +29,13 @@ export default async function MembresiaPage({
   const params = await searchParams
   const tipo = TIPOS_VALIDOS.includes(Number(params.tipo)) ? Number(params.tipo) : null
   const region = REGIONES_VALIDAS.includes(params.region ?? "") ? (params.region as string) : null
+  const gradYear = params.gradYear && /^\d{4}$/.test(params.gradYear) ? params.gradYear : undefined
   // Professionals (1) and residents (2) must pick their graduation year before
   // the payment step, so deep links never skip past step 2 for them.
+  // Step 4 (success) is never a deep link: only reached after submitting.
   const maxStep = tipo === 1 || tipo === 2 ? 2 : 4
   const requestedStep = Number(params.step)
-  const isDeepLink = params.step === "2" || params.step === "3" ? !!user : params.step === "4"
+  const isDeepLink = params.step === "2" || params.step === "3" ? !!user : false
   const startFormStep = isDeepLink && Number.isInteger(requestedStep)
   const initialStep = startFormStep ? Math.min(requestedStep, maxStep) : 1
 
@@ -61,6 +63,7 @@ export default async function MembresiaPage({
       initialLastName={lastName}
       initialMemberType={tipo ?? undefined}
       initialRegion={region ?? undefined}
+      initialGradYear={gradYear}
       isAuthenticated={!!user}
       initialStep={initialStep}
     />

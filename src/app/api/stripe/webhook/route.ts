@@ -82,6 +82,8 @@ export async function POST(req: Request) {
           .from("solicitudes_membresia")
           .update({ estado: "pagada" })
           .eq("id", solicitudId)
+          .eq("usuario_id", userId)
+          .in("estado", ["incompleta", "pendiente"])
         if (error) {
           console.error("[webhook] solicitud update error:", error.message)
           errores.push(`solicitud:${error.message}`)
@@ -130,7 +132,8 @@ export async function POST(req: Request) {
         break
       }
 
-      const { acceso, cambio } = await aplicarAcceso(admin, miembro.userId, true, `invoice ${invoice.id} paid`)
+      const { acceso, cambio, error: accessError } = await aplicarAcceso(admin, miembro.userId, true, `invoice ${invoice.id} paid`)
+      if (accessError) errores.push(`acceso:${accessError}`)
       resumen = `invoice ${invoice.id} paid -> access=${acceso}${cambio ? " (changed)" : ""}`
       break
     }
@@ -150,12 +153,17 @@ export async function POST(req: Request) {
       // given up. A declined card must not cost a member their membership on the
       // first attempt, but an unpaid one cannot stay open forever.
       const sigueReintentando = accesoTrasFalloDeCobro(invoice)
-      const { acceso } = await aplicarAcceso(
+      const { acceso, error: accessError } = await aplicarAcceso(
         admin,
         miembro.userId,
         sigueReintentando,
         `invoice ${invoice.id} failed (attempt ${invoice.attempt_count ?? "?"})`
       )
+      if (accessError) {
+        errores.push(`acceso:${accessError}`)
+        resumen = `invoice ${invoice.id} failed -> access update failed`
+        break
+      }
 
       if (esPrimerRechazo(invoice) || !sigueReintentando) {
         await enviarCorreoPagoRechazado(miembro, { definitivo: !sigueReintentando })
@@ -192,6 +200,7 @@ export async function POST(req: Request) {
       }
 
       const resultado = await aplicarAcceso(admin, miembro.userId, acceso, `subscription ${sub.status}`)
+      if (resultado.error) errores.push(`acceso:${resultado.error}`)
       resumen = `subscription ${sub.id} ${sub.status} -> access=${resultado.acceso}${resultado.cambio ? " (changed)" : ""}`
       break
     }
@@ -207,7 +216,8 @@ export async function POST(req: Request) {
         break
       }
 
-      const { cambio } = await aplicarAcceso(admin, miembro.userId, false, "subscription deleted")
+      const { cambio, error: accessError } = await aplicarAcceso(admin, miembro.userId, false, "subscription deleted")
+      if (accessError) errores.push(`acceso:${accessError}`)
       resumen = `subscription ${sub.id} deleted -> access=false${cambio ? " (changed)" : ""}`
       break
     }

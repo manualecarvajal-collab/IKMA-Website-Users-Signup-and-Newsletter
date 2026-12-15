@@ -37,9 +37,13 @@ export default function MembershipEditForm({
   return (
     <form action={action} className="space-y-4 border-t border-outline-variant/20 pt-4">
       {planLocked && (
-        <p className="font-body-md text-body-md text-on-surface-variant bg-surface-container-low border border-outline-variant/30 rounded-md px-4 py-3">
-          {t("planLockedNote")}
-        </p>
+        <>
+          <p className="font-body-md text-body-md text-on-surface-variant bg-surface-container-low border border-outline-variant/30 rounded-md px-4 py-3">
+            {t("planLockedNote")}
+          </p>
+          <input type="hidden" name="tipo_miembro" value={initial.tipoMiembro} />
+          <input type="hidden" name="region" value={initial.region} />
+        </>
       )}
       <div>
         <label className="block font-label-bold text-label-bold text-on-surface mb-2" htmlFor="tipo_miembro">

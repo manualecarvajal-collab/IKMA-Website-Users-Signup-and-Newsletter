@@ -18,7 +18,7 @@ export default async function Footer() {
             <Icon name="mail" size={14} className="align-text-bottom" /> ikma@emmint.com
           </p>
           <p className="text-on-surface-variant text-sm">
-            &copy; 2025 International Kingdom Medical Association. {t("tagline")}
+            &copy; 2026 International Kingdom Medical Association. {t("tagline")}
           </p>
         </div>
         <div>

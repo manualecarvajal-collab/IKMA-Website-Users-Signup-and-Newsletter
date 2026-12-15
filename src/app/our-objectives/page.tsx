@@ -47,19 +47,19 @@ export default async function OurObjectivesPage() {
             {t("heroMeta")}
           </p>
           <div className="mt-12 flex flex-wrap gap-6">
-            <a
+            <Link
               href="/our-purpose"
               className="bg-primary text-on-primary font-label-bold text-label-bold px-8 py-4 rounded-lg hover:bg-primary-container transition-all shadow-xl shadow-primary/20"
             >
               {t("exploreVision")}
-            </a>
-            <a
+            </Link>
+            <Link
               href="/teachings"
               className="flex items-center gap-2 text-primary font-bold py-4 hover:gap-4 transition-all"
             >
               <Icon name="play_circle" />
               {t("watchStory")}
-            </a>
+            </Link>
           </div>
         </div>
       </section>

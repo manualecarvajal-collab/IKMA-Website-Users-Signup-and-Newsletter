@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
 import { VideoForm } from "@/components/VideoForm"
 import { updateVideo } from "@/lib/supabase/admin-actions"
+import { getVideosByGrupo } from "@/lib/supabase/teachings-actions"
 
 export default async function EditarVideoPage(props: { params: Promise<{ grupoId: string; videoId: string }> }) {
   const { grupoId, videoId } = await props.params
-  const supabase = await createClient()
-  const { data: video } = await supabase.from("videos").select("*").eq("id", videoId).single()
+  const videos = await getVideosByGrupo(grupoId)
+  const video = videos.find((v) => v.id === videoId)
   if (!video) notFound()
 
   const updateWithId = updateVideo.bind(null, videoId)

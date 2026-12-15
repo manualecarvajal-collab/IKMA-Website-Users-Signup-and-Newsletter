@@ -194,8 +194,7 @@ export default function Navbar({ initialUser }: { initialUser?: { email: string;
               className={
                 (isActive("/events")
                   ? "text-primary border-b-2 border-primary pb-1"
-                  : "text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/10 px-2 py-1 rounded-md duration-300 ease-in-out active:scale-95") +
-                " cursor-default"
+                  : "text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/10 px-2 py-1 rounded-md duration-300 ease-in-out active:scale-95")
               }
             >
               {t("events")}
@@ -301,7 +300,7 @@ export default function Navbar({ initialUser }: { initialUser?: { email: string;
       </div>
       <div
         className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-          mobileOpen ? "max-h-[40rem] opacity-100" : "max-h-0 opacity-0"
+          mobileOpen ? "max-h-[85dvh] overflow-y-auto opacity-100" : "max-h-0 opacity-0"
         }`}
       >
         <div className="px-margin-mobile pb-6 pt-2 space-y-1 border-t border-outline-variant/20 bg-white/70 backdrop-blur-lg">
@@ -314,7 +313,7 @@ export default function Navbar({ initialUser }: { initialUser?: { email: string;
                 : "flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-bold text-label-bold transition-colors"
             }
           >
-            Home
+            {t("home")}
           </Link>
           <div>
             <button
@@ -397,7 +396,7 @@ export default function Navbar({ initialUser }: { initialUser?: { email: string;
               (isActive("/events")
                 ? "text-primary bg-primary-container/20"
                 : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface") +
-              " flex items-center gap-3 px-4 py-3 rounded-lg font-label-bold text-label-bold transition-colors cursor-default"
+              " flex items-center gap-3 px-4 py-3 rounded-lg font-label-bold text-label-bold transition-colors"
             }
           >
             {t("events")}

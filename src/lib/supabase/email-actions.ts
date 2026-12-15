@@ -8,6 +8,7 @@ import { buildMagazineHtml, buildMembershipDecisionHtml, buildMembershipMessageH
 import { esMembresiaGratis, mergeFreeMembers } from "@/lib/supabase/free-membership"
 import { filterByAudiences, type Audience, type Recipient } from "@/lib/newsletter-audiences"
 import { sendResendEmail } from "@/lib/resend"
+import { urlBaja } from "@/lib/unsubscribe"
 
 // ─── EMAIL CONFIG ────────────────────────────────────────
 
@@ -271,7 +272,7 @@ export async function sendMembershipDecisionEmail(input: {
   })
 }
 
-export async function sendMagazineToEmail(revistaId: string, userId: string): Promise<{ success?: string; error?: string }> {
+export async function sendMagazineToEmail(revistaId: string, _userId?: string): Promise<{ success?: string; error?: string }> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: "Not authenticated" }
@@ -309,26 +310,25 @@ export async function sendMagazineToEmail(revistaId: string, userId: string): Pr
   const email = user.email
   if (!email) return { error: "No email on file" }
 
-  const config = await getEmailConfig()
-
-  if (process.env.RESEND_API_KEY) {
-    const pdfUrl = await signedPdfUrl(revista.archivo_url)
-    const resp = await sendEmail(
-      config,
+  if (!process.env.RESEND_API_KEY) return { error: "Resend API key not configured" }
+  const config = await loadEmailConfig()
+  const pdfUrl = await signedPdfUrl(revista.archivo_url)
+  const resp = await sendEmail(
+    config,
+    email,
+    (config.email_subject_template || "New Magazine: {{titulo}}").replace("{{titulo}}", revista.titulo),
+    buildMagazineHtml({
+      nombre: perfil.nombre_completo || "there",
+      titulo: revista.titulo,
+      descripcion: revista.descripcion ?? undefined,
+      imagen_portada: revista.imagen_portada,
+      archivo_url: pdfUrl,
+      from_name: config.email_from_name || "IKMA",
       email,
-      (config.email_subject_template || "New Magazine: {{titulo}}").replace("{{titulo}}", revista.titulo),
-      buildMagazineHtml({
-        nombre: perfil.nombre_completo || "there",
-        titulo: revista.titulo,
-        descripcion: revista.descripcion ?? undefined,
-        imagen_portada: revista.imagen_portada,
-        archivo_url: pdfUrl,
-        from_name: config.email_from_name || "IKMA",
-        email,
-      })
-    )
-    if (!resp.ok) return { error: "Failed to send email" }
-  }
+      unsubscribe_url: urlBaja(email),
+    })
+  )
+  if (!resp.ok) return { error: "Failed to send email" }
 
   // Log activity
   await admin.from("actividad_admin").insert({
@@ -400,6 +400,7 @@ export async function sendMagazineToSubscribers(revistaId: string, excludeEmails
           archivo_url: pdfUrl,
           from_name: config.email_from_name || "IKMA",
           email,
+          unsubscribe_url: urlBaja(email),
         })
       )
       if (resp.ok) sent++
@@ -518,6 +519,12 @@ function writeFailure(what: string, error: { message: string; code?: string }): 
   return `${what} failed: ${error.message}`
 }
 
+async function puedeActualizarNewsletter(admin: AdminClient, id: string | null): Promise<boolean> {
+  if (!id) return false
+  const { data } = await admin.from("newsletters").select("status").eq("id", id).maybeSingle()
+  return !!data && !["sent", "sending"].includes(data.status ?? "")
+}
+
 // Save as draft or schedule for later — does NOT send.
 export async function saveNewsletterDraft(
   _prevState: { error?: string; success?: string } | undefined,
@@ -532,28 +539,40 @@ export async function saveNewsletterDraft(
     ?.split(",")
     .filter(Boolean) as Audience[]
   const scheduled_at = formData.get("scheduled_at") as string | null
+  const newsletter_id = formData.get("newsletter_id") as string | null
 
   if (!titulo || !contenido_html) return { error: "Title and content are required" }
   if (!audiencias || audiencias.length === 0) return { error: "Select at least one recipient group" }
 
   const admin = await createAdminClient()
   const status = scheduled_at ? "scheduled" : "draft"
+  const campos = {
+    titulo,
+    contenido_html,
+    imagen_url: imagen_url || null,
+    status,
+    scheduled_at: scheduled_at || null,
+    audiencias,
+  }
 
-  const { data: saved, error: saveError } = await admin
-    .from("newsletters")
-    .insert({
-      titulo,
-      contenido_html,
-      imagen_url: imagen_url || null,
-      enviado_por: user.id,
-      destinatarios: 0,
-      destinatarios_emails: [],
-      status,
-      scheduled_at: scheduled_at || null,
-      audiencias,
-    })
-    .select("id")
-    .single()
+  const actualizar = await puedeActualizarNewsletter(admin, newsletter_id)
+  const { data: saved, error: saveError } = actualizar
+    ? await admin
+        .from("newsletters")
+        .update(campos)
+        .eq("id", newsletter_id)
+        .select("id")
+        .single()
+    : await admin
+        .from("newsletters")
+        .insert({
+          ...campos,
+          enviado_por: user.id,
+          destinatarios: 0,
+          destinatarios_emails: [],
+        })
+        .select("id")
+        .single()
 
   // Logging the activity before checking this is what produced a dashboard
   // notification for a newsletter that was never stored.
@@ -630,7 +649,7 @@ export async function sendNewsletter(
     const status = "scheduled"
     let scheduleError: { message: string; code?: string } | null = null
 
-    if (newsletter_id) {
+    if (newsletter_id && (await puedeActualizarNewsletter(admin, newsletter_id))) {
       // Update existing draft/scheduled
       const { error } = await admin.from("newsletters").update({
         titulo,
@@ -682,20 +701,32 @@ export async function sendNewsletter(
   // Record the send BEFORE the first email leaves. The row used to be written
   // after the Resend loop with its error discarded, so a write failure meant
   // recipients got the newsletter and the admin panel showed nothing at all.
-  const { data: record, error: recordError } = await admin
-    .from("newsletters")
-    .insert({
-      titulo,
-      contenido_html,
-      imagen_url: imagen_url || null,
-      enviado_por: user.id,
-      destinatarios: 0,
-      destinatarios_emails: [],
-      status: "sending",
-      audiencias,
-    })
-    .select("id")
-    .single()
+  const camposEnvio = {
+    titulo,
+    contenido_html,
+    imagen_url: imagen_url || null,
+    status: "sending",
+    scheduled_at: null,
+    audiencias,
+  }
+  const actualizar = await puedeActualizarNewsletter(admin, newsletter_id)
+  const { data: record, error: recordError } = actualizar
+    ? await admin
+        .from("newsletters")
+        .update(camposEnvio)
+        .eq("id", newsletter_id)
+        .select("id")
+        .single()
+    : await admin
+        .from("newsletters")
+        .insert({
+          ...camposEnvio,
+          enviado_por: user.id,
+          destinatarios: 0,
+          destinatarios_emails: [],
+        })
+        .select("id")
+        .single()
 
   if (recordError) return { error: writeFailure("Recording the newsletter", recordError) }
 
@@ -717,6 +748,7 @@ export async function sendNewsletter(
         imagen_url: imagen_url || null,
         from_name: config.email_from_name || "IKMA",
         email,
+        unsubscribe_url: urlBaja(email),
       })
     )
     if (resp.ok) {
@@ -790,6 +822,7 @@ export async function resendNewsletterToEmails(
         imagen_url: newsletter.imagen_url,
         from_name: config.email_from_name || "IKMA",
         email,
+        unsubscribe_url: urlBaja(email),
       })
     )
     if (resp.ok) {

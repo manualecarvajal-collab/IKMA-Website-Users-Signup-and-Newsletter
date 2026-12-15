@@ -14,11 +14,7 @@ export default function ReadMagazineButton({
   const t = useTranslations("ReadMagazine")
   const handleClick = () => {
     if (!canRead) {
-      if (!isAuthenticated) {
-        window.location.href = "/membresia"
-      } else {
-        window.location.href = "/suscripcion-exito"
-      }
+      window.location.href = "/membresia"
       return
     }
     window.open(`/api/download-magazine?id=${revistaId}`, "_blank")

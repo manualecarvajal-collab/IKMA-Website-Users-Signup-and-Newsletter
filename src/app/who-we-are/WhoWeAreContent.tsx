@@ -13,11 +13,11 @@ const boardMembers = [
   {
     img: "/images/De León.webp",
     name: { en: "Ap. Carlos De León", es: "Ap. Carlos De León" },
-    role: { en: "Latine America director and board member", es: "Dir. y Miembro del Consejo de Administración para Latinoamérica" },
+    role: { en: "Latin America director and board member", es: "Dir. y Miembro del Consejo de Administración para Latinoamérica" },
   },
   {
     img: "/images/Hernández.webp",
-    name: { en: "Ap. Dr. Francisco Hernandez", es: "Ap. Dr. Francisco Hernández" },
+    name: { en: "Ap. Dr. Francisco Hernández", es: "Ap. Dr. Francisco Hernández" },
     role: { en: "Medical director and board member", es: "Dir. Médico y Miembro de la Junta Directiva" },
   },
   {
@@ -28,7 +28,7 @@ const boardMembers = [
   {
     img: "/images/Ngata.webp",
     name: { en: "Dr. Ngata Gratia Boneza", es: "Dr. Ngata Gratia Boneza" },
-    role: { en: "CEO-/ manager, board member", es: "Psiquiatra | Dir. Ejecutiva, Gerente y Miembro de la Junta Directiva" },
+    role: { en: "CEO / Manager, board member", es: "Psiquiatra | Dir. Ejecutiva, Gerente y Miembro de la Junta Directiva" },
   },
   {
     img: "/images/Dalia.webp",
@@ -59,7 +59,7 @@ export default function WhoWeAreContent() {
             </div>
             <h1 className="font-headline-lg text-headline-lg text-primary">Who we are</h1>
             <div className="space-y-6 text-on-surface-variant max-w-2xl">
-              <p className="font-body-lg text-body-md leading-relaxed">International Kingdom Medical Association, IKMA, is a company of Kingdom-minded apostolic health professionals who are deeply committed to integrating God's Kingdom pattern in our medical practice, seeking to bring God's ordained solutions to the pressing health challenges of our time, thus bringing healing to the nations.</p>
+              <p className="font-body-lg text-body-md leading-relaxed">International Kingdom Medical Association, IKMA, is a company of Kingdom-minded apostolic health professionals who are deeply committed to integrating God&apos;s Kingdom pattern in our medical practice, seeking to bring God&apos;s ordained solutions to the pressing health challenges of our time, thus bringing healing to the nations.</p>
               <div className="p-6 md:p-8 bg-surface-container-lowest border border-surface-variant rounded-xl shadow-[0_4px_20px_rgba(26,77,109,0.08)] relative overflow-hidden group">
                 <div className="absolute top-0 left-0 w-1 h-full bg-primary transition-transform duration-300 scale-y-100 group-hover:scale-y-110 origin-top" />
                 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary-container mb-4 opacity-80" aria-hidden="true">
@@ -303,7 +303,7 @@ export default function WhoWeAreContent() {
               </div>
               <h3 className="font-headline-md text-body-lg text-primary mb-4">
                 {typeof partner.name === "object" ? (
-                  <>{partner.name[locale === "es" ? "es" : "en"]} "{partner.namePlace}"</>
+                  <>{partner.name[locale === "es" ? "es" : "en"]} &ldquo;{partner.namePlace}&rdquo;</>
                 ) : (
                   <>{partner.name}</>
                 )}
@@ -351,9 +351,12 @@ export default function WhoWeAreContent() {
                 {tWho("becomeMemberBtn")}
                 <Icon name="arrow_forward" />
               </Link>
-              <button className="border border-white/40 text-white font-label-bold text-label-bold px-8 py-4 rounded-lg hover:bg-white/10 transition-all cursor-pointer">
+              <Link
+                href="/donate"
+                className="border border-white/40 text-white font-label-bold text-label-bold px-8 py-4 rounded-lg hover:bg-white/10 transition-all text-center"
+              >
                 {tWho("supportMissionBtn")}
-              </button>
+              </Link>
             </div>
           </div>
         </div>

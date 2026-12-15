@@ -136,9 +136,12 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ i
                 <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-6 leading-relaxed">{doc.frase}</p>
               )}
               <div className="flex flex-wrap gap-4">
-                <button className="bg-secondary-container text-primary font-label-bold text-label-bold px-8 py-3 rounded-md hover:bg-secondary-fixed transition-all inline-flex items-center gap-2 cursor-pointer">
+                <Link
+                  href="/contact-us"
+                  className="bg-secondary-container text-primary font-label-bold text-label-bold px-8 py-3 rounded-md hover:bg-secondary-fixed transition-all inline-flex items-center gap-2 cursor-pointer"
+                >
                   <Icon name="mail" size={14} /> {t("emailConsult")}
-                </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -314,7 +317,7 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ i
             <h2 className="font-headline-lg text-headline-lg text-primary-fixed font-bold mb-4 relative z-10">{t("donationTitle")}</h2>
             <p className="font-body-lg text-body-lg text-primary-fixed/80 mb-8 max-w-lg mx-auto relative z-10">{t("donationDesc")}</p>
             <div className="flex flex-wrap justify-center gap-4 relative z-10">
-              <a className="inline-flex items-center gap-2 bg-white text-primary font-label-bold text-label-bold px-6 py-3 rounded-xl hover:bg-primary-fixed transition-all shadow-[0_0_20px_0_rgba(7,68,105,0.04)]" href="#">{t("supportNow")}</a>
+              <Link href="/donate" className="inline-flex items-center gap-2 bg-white text-primary font-label-bold text-label-bold px-6 py-3 rounded-xl hover:bg-primary-fixed transition-all shadow-[0_0_20px_0_rgba(7,68,105,0.04)]">{t("supportNow")}</Link>
               <Link className="inline-flex items-center gap-2 bg-primary-container text-on-primary font-label-bold text-label-bold px-6 py-3 rounded-xl hover:bg-primary transition-all" href="/doctores">
                 <Icon name="arrow_back" size={14} /> {t("backToAllDoctors")}
               </Link>

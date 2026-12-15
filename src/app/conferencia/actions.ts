@@ -163,6 +163,9 @@ export async function solicitarCodigo(input: RegistroInput): Promise<RequestCode
     const registros = () => admin.schema("conferencia").from("registros")
 
     const existing = await findRegistro(admin, email)
+    if (existing?.estado === "cancelado") {
+      return { ok: false, reason: "invalid" }
+    }
     const alreadyRegistered = existing?.estado === "confirmado"
 
     // Un email ya confirmado NO se rechaza: se le manda código igual.
@@ -176,15 +179,21 @@ export async function solicitarCodigo(input: RegistroInput): Promise<RequestCode
     //
     // No se toca `estado`: si ya estaba confirmado, sigue estándolo.
 
-    const { perfilProfesional, idioma: idiomaEntrada, ...rest } = input
+    const { perfilProfesional, idioma: idiomaEntrada } = input
     const idioma = idiomaEntrada === "es" || idiomaEntrada === "en" ? idiomaEntrada : null
-    const payload = {
-      ...rest,
+    // Allowlist explícita: nunca aceptar `estado`, `origen`, etc. desde el cliente.
+    const payload: Record<string, unknown> = {
+      nombre: input.nombre.trim(),
       email,
       idioma,
       perfil_profesional: perfilProfesional ?? null,
+      consentimiento: input.consentimiento,
       consentimiento_at: input.consentimiento ? new Date().toISOString() : null,
     }
+    if (input.telefono !== undefined) payload.telefono = input.telefono.trim() || null
+    if (input.ciudad !== undefined) payload.ciudad = input.ciudad.trim() || null
+    if (input.pais !== undefined) payload.pais = input.pais.trim() || null
+    if (input.mensaje !== undefined) payload.mensaje = input.mensaje.trim() || null
 
     let registroId: string
     if (existing) {
@@ -325,7 +334,7 @@ export async function verificarCodigo(
     const admin = await createAdminClient()
     const registro = await findRegistro(admin, email)
 
-    if (!registro) return { ok: false, reason: "notFound" }
+    if (!registro || registro.estado === "cancelado") return { ok: false, reason: "notFound" }
 
     // NO hay atajo para un registro ya confirmado. Antes esto devolvía
     // `{ ok: true }` sin mirar el código: declaraba una verificación exitosa

@@ -95,7 +95,10 @@ export function buildConferenciaCodigoHtml(config: {
   codigo: string
   minutos: number
 }) {
-  const saludo = config.nombre.trim() ? `Hi ${config.nombre.trim()},` : "Hi,"
+  const nombreSeguro = config.nombre.trim().replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!)
+  )
+  const saludo = nombreSeguro ? `Hi ${nombreSeguro},` : "Hi,"
   return shellConferencia({
     contenido_html: [
       `<p>${saludo}</p>`,
@@ -209,11 +212,10 @@ export function buildNewsletterHtml(config: {
   imagen_url?: string | null
   from_name: string
   email?: string
+  unsubscribe_url?: string
 }) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-  const unsubscribeUrl = config.email
-    ? `${siteUrl}/api/unsubscribe?email=${encodeURIComponent(config.email)}`
-    : ""
+  const unsubscribeUrl = config.unsubscribe_url ?? ""
   return `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff;">
       <!-- Hero header -->
@@ -480,11 +482,9 @@ export function buildMagazineHtml(config: {
   archivo_url: string
   from_name: string
   email?: string
+  unsubscribe_url?: string
 }) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-  const unsubscribeUrl = config.email
-    ? `${siteUrl}/api/unsubscribe?email=${encodeURIComponent(config.email)}`
-    : ""
+  const unsubscribeUrl = config.unsubscribe_url ?? ""
   return `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e0e0e0;">
       <div style="background-color: #074469; padding: 32px 24px; text-align: center;">

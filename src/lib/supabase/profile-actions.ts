@@ -20,9 +20,10 @@ export async function updateProfileName(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: "Not authenticated" }
 
+  // Solo `nombre_completo`: authenticated no tiene grant UPDATE sobre `updated_at`.
   const { error: perfilError } = await supabase
     .from("perfiles")
-    .update({ nombre_completo: nombre, updated_at: new Date().toISOString() })
+    .update({ nombre_completo: nombre })
     .eq("id", user.id)
   if (perfilError) return { error: perfilError.message }
 
@@ -207,7 +208,13 @@ export async function deleteAccount(): Promise<{ ok: boolean; error?: "delete"; 
   const preparacion = await prepararEliminacion(admin, user.id)
 
   // Stop billing before the rows disappear; a failure here no longer blocks.
-  const billing = await cancelCustomerSubscriptions(perfil?.stripe_customer_id ?? null)
+  let billing = { cancelled: [] as string[], failed: [] as { id: string; error: string }[] }
+  try {
+    billing = await cancelCustomerSubscriptions(perfil?.stripe_customer_id ?? null)
+  } catch (err) {
+    const error = err instanceof Error ? err.message : String(err)
+    billing = { cancelled: [], failed: [{ id: "stripe", error }] }
+  }
   if (billing.failed.length) {
     console.error("[deleteAccount] Stripe no canceló; queda pendiente para el cron:", billing.failed)
   }

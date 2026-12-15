@@ -4,9 +4,23 @@ import { buildNewsletterHtml } from "@/lib/email-template"
 import { filterByAudiences, type Audience } from "@/lib/newsletter-audiences"
 import { getAllRecipientsForAdmin } from "@/lib/supabase/email-actions"
 import { sendResendEmail } from "@/lib/resend"
+import { urlBaja } from "@/lib/unsubscribe"
+
+const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function enviarConReintento(input: Parameters<typeof sendResendEmail>[0]) {
+  let resp = await sendResendEmail(input)
+  if (!resp.ok && (resp.status === 429 || resp.status >= 500)) {
+    const retryAfter = Number(resp.headers.get("retry-after") ?? "2") * 1000 || 3000
+    await esperar(retryAfter)
+    resp = await sendResendEmail(input)
+  }
+  return resp
+}
 
 export async function GET(req: Request) {
-  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+  const cronSecret = process.env.CRON_SECRET
+  if (!cronSecret || req.headers.get("authorization") !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -71,8 +85,9 @@ export async function GET(req: Request) {
       const sentEmails: string[] = []
       const failedEmails: { email: string; status: number; body: string }[] = []
 
-      for (const { email, nombre } of recipients) {
-        const resp = await sendResendEmail({
+      for (let i = 0; i < recipients.length; i++) {
+        const { email, nombre } = recipients[i]
+        const resp = await enviarConReintento({
           to: email,
           subject: `Newsletter: ${newsletter.titulo}`,
           html: buildNewsletterHtml({
@@ -82,6 +97,7 @@ export async function GET(req: Request) {
             imagen_url: newsletter.imagen_url,
             from_name: config.email_from_name || "IKMA",
             email,
+            unsubscribe_url: urlBaja(email),
           }),
           fromName: config.email_from_name,
           fromEmail: config.email_from_email,
@@ -94,6 +110,7 @@ export async function GET(req: Request) {
           failedEmails.push({ email, status: resp.status, body })
           console.error(`[cron-send-newsletter] FAILED ${resp.status} → ${email}: ${body}`)
         }
+        if (i < recipients.length - 1) await esperar(600)
       }
 
       // Update newsletter with results

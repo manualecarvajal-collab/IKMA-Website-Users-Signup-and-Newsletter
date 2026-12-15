@@ -22,15 +22,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid email address" }, { status: 400 })
     }
 
+    if (String(firstName).length > 100 || String(lastName ?? "").length > 100) {
+      return NextResponse.json({ error: "Name is too long" }, { status: 400 })
+    }
     // Limit message length
     if (String(message).length > 5000) {
       return NextResponse.json({ error: "Message too long (max 5000 characters)" }, { status: 400 })
     }
 
     // Escape all user input to prevent HTML injection
-    const safeFirstName = escapeHtml(firstName)
-    const safeLastName = escapeHtml(lastName)
-    const safeEmail = escapeHtml(email)
+    const safeFirstName = escapeHtml(firstName).replace(/[\r\n]/g, " ")
+    const safeLastName = escapeHtml(lastName).replace(/[\r\n]/g, " ")
+    const safeEmail = escapeHtml(email).replace(/[\r\n]/g, "")
     const safeInquiryType = escapeHtml(inquiryType).replace(/[\r\n]/g, " ").slice(0, 100)
     const safeMessage = escapeHtml(message).replace(/\n/g, "<br>")
 

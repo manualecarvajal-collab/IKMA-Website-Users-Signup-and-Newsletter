@@ -7,13 +7,17 @@ import { sendResendEmail } from "@/lib/resend"
 // Vercel Cron — daily. Emails each member once, 7 days before their next
 // automatic charge (deduplicated by recordatorios_cobro unique constraint).
 export async function GET(req: Request) {
-  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+  const cronSecret = process.env.CRON_SECRET
+  if (!cronSecret || req.headers.get("authorization") !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
   const stripe = getStripe()
   if (!stripe) {
     return NextResponse.json({ error: "Payment not configured" }, { status: 503 })
+  }
+  if (!process.env.RESEND_API_KEY) {
+    return NextResponse.json({ error: "Resend API key not configured" }, { status: 503 })
   }
 
   const supabase = await createAdminClient()
@@ -43,17 +47,30 @@ export async function GET(req: Request) {
         .single()
       if (!perfil) continue
 
+      const periodIso = new Date(periodEndSec * 1000).toISOString()
       // Skip if this charge was already notified (unique constraint).
       const { error: insertError } = await supabase.from("recordatorios_cobro").insert({
         usuario_id: perfil.id,
         subscription_id: sub.id,
-        period_end: new Date(periodEndSec * 1000).toISOString(),
+        period_end: periodIso,
       })
       if (insertError) continue
 
+      const liberarRecordatorio = async () => {
+        await supabase
+          .from("recordatorios_cobro")
+          .delete()
+          .eq("usuario_id", perfil.id)
+          .eq("subscription_id", sub.id)
+          .eq("period_end", periodIso)
+      }
+
       const { data: { user } } = await supabase.auth.admin.getUserById(perfil.id)
       const email = user?.email
-      if (!email) continue
+      if (!email) {
+        await liberarRecordatorio()
+        continue
+      }
 
       const { data: solicitud } = await supabase
         .from("solicitudes_membresia")
@@ -81,8 +98,6 @@ export async function GET(req: Request) {
       const config: Record<string, string> = {}
       for (const row of configRows ?? []) config[row.key] = row.value
 
-      if (!process.env.RESEND_API_KEY) break
-
       const res = await sendResendEmail({
         to: email,
         subject: lang === "es"
@@ -94,6 +109,7 @@ export async function GET(req: Request) {
       })
       if (!res.ok) {
         console.error("[cron-invoice-reminder] resend error:", res.status, await res.text())
+        await liberarRecordatorio()
         errores++
       } else {
         enviados++

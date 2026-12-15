@@ -110,7 +110,7 @@ export default function DownloadPopup({
               </div>
 
               <Link
-                href="/suscripcion-exito"
+                href="/membresia"
                 className="block w-full bg-primary text-on-primary font-label-bold text-label-bold px-6 py-3 rounded-lg hover:bg-primary/90 transition-all mb-3"
               >
                 {t("subscribeNow")}

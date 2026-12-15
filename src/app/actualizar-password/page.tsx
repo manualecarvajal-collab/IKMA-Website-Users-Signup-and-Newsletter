@@ -3,7 +3,6 @@
 import { useActionState, useEffect, useRef, useState } from "react"
 import { updatePassword } from "@/lib/supabase/actions"
 import { createBrowserClient } from "@supabase/ssr"
-import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import Icon from "@/components/Icon"
@@ -14,7 +13,6 @@ type OtpType = "signup" | "invite" | "magiclink" | "recovery" | "email_change" |
 type Status = "loading" | "error" | "ready"
 
 export default function ActualizarPasswordPage() {
-  const router = useRouter()
   const t = useTranslations("ActualizarPassword")
   const [status, setStatus] = useState<Status>("loading")
   const [state, action, pending] = useActionState(updatePassword, undefined)
@@ -33,6 +31,11 @@ export default function ActualizarPasswordPage() {
         // Implicit flow: the session arrives in the URL fragment (#access_token=...)
         const hashParams = new URLSearchParams(window.location.hash.slice(1))
         const accessToken = hashParams.get("access_token")
+
+        if (params.get("error") || hashParams.get("error")) {
+          setStatus("error")
+          return
+        }
 
         if (code) {
           const res = await fetch("/api/auth/exchange", {
@@ -62,7 +65,7 @@ export default function ActualizarPasswordPage() {
 
         const { data: { session } } = await supabase.auth.getSession()
         if (!session) {
-          router.replace("/login")
+          setStatus("error")
           return
         }
         setStatus("ready")
@@ -70,7 +73,7 @@ export default function ActualizarPasswordPage() {
         setStatus("error")
       }
     })()
-  }, [router])
+  }, [])
 
   if (status === "loading") {
     return (
