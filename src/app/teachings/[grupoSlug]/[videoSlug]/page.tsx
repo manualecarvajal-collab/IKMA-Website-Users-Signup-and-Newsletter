@@ -146,7 +146,7 @@ export default async function TeachingPage({ params }: { params: Promise<{ grupo
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-surface-container-low text-on-surface-variant font-label-bold text-label-sm">
-                    Video no disponible
+                    {t("videoUnavailable")}
                   </div>
                 )
               ) : (

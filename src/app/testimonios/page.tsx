@@ -5,12 +5,14 @@ import Icon from "@/components/Icon"
 import TestimonialsExplorer, { type Testimonial } from "@/components/TestimonialsExplorer"
 import { pageSeo } from "@/lib/seo"
 
-export const metadata: Metadata = pageSeo({
-  title: "Testimonios - IKMA",
-  description:
-    "Historias de sanidad, fe y excelencia clínica de nuestra red global de profesionales de la salud.",
-  path: "/testimonios",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.testimonials")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/testimonios",
+  })
+}
 
 export default async function TestimoniosPage() {
   const t = await getTranslations("Testimonials")

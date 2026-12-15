@@ -2,11 +2,11 @@
 
 import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import Icon from "@/components/Icon"
 import { getStripe } from "@/lib/stripe/client"
 import { submitMembership } from "@/lib/supabase/membresia-actions"
-import { pricingMatrix, professionSubgroups, memberTypeLabels, paymentOptions } from "./data"
+import { pricingMatrix, professionSubgroups, paymentOptions } from "./data"
 
 type FormData = {
   memberType: number
@@ -81,9 +81,22 @@ export default function MembershipForm({
   initialStep?: number
 }) {
   const t = useTranslations("Membership")
+  const locale = useLocale()
+  const memberTypeInfo: Record<number, { label: string; desc: string }> = {
+    1: { label: t("type1Label"), desc: t("type1Desc") },
+    2: { label: t("type2Label"), desc: t("type2Desc") },
+    3: { label: t("type3Label"), desc: t("type3Desc") },
+    4: { label: t("type4Label"), desc: t("type4Desc") },
+  }
+  const paymentOptionLabels: Record<number, { label: string; desc: string }> = {
+    1: { label: t("paymentAnnual"), desc: t("paymentAnnualDesc") },
+    2: { label: t("payment2"), desc: t("payment2Desc") },
+    3: { label: t("payment3"), desc: t("payment3Desc") },
+  }
   const [step, setStep] = useState(initialStep)
   const [form, setForm] = useState<FormData>({
     ...initialForm,
+    language: locale === "es" ? "es" : "en",
     memberType: initialMemberType ?? 1,
     region: initialRegion ?? "",
     gradYear: initialGradYear ?? "",
@@ -129,11 +142,11 @@ export default function MembershipForm({
   // need to create an account (after signup they land directly on step 2).
   const validarPaso1 = (): boolean => {
     if ((form.memberType === 1 || form.memberType === 2) && !form.gradYear) {
-      setFormP2Error("Please select your graduation year to continue.")
+      setFormP2Error(t("errGradYear"))
       return false
     }
     if (!form.rulesConsent) {
-      setFormP2Error("Please read and accept the IKMA membership rules to continue.")
+      setFormP2Error(t("errRules"))
       return false
     }
     return true
@@ -153,31 +166,31 @@ export default function MembershipForm({
       // Graduation year is mandatory for professionals/residents no matter how
       // the user reached the form (direct links can skip step 1 entirely).
       if ((form.memberType === 1 || form.memberType === 2) && !form.gradYear) {
-        setFormP2Error("Please select your graduation year to continue.")
+        setFormP2Error(t("errGradYear"))
         return
       }
       if (form.memberType === 1 && !form.licenseFile) {
-        setFormP2Error("Please attach your professional credential file to continue.")
+        setFormP2Error(t("errLicense"))
         return
       }
       if (!form.username) {
-        setFormP2Error("Please enter a username.")
+        setFormP2Error(t("errUsername"))
         return
       }
       if (!form.firstName.trim() || !form.lastName.trim()) {
-        setFormP2Error("Please enter your first and last name.")
+        setFormP2Error(t("errName"))
         return
       }
       if (form.professionSubgroup === "Other..." && !form.otherProfession.trim()) {
-        setFormP2Error("Please specify your profession.")
+        setFormP2Error(t("errProfession"))
         return
       }
       if (form.memberType === 2 && !form.residencyYear) {
-        setFormP2Error("Please select your residency year to continue.")
+        setFormP2Error(t("errResidency"))
         return
       }
       if (!form.consentStatutory) {
-        setFormP2Error("Please accept the statutory consent to continue.")
+        setFormP2Error(t("errConsentStatutory"))
         return
       }
     }
@@ -199,14 +212,14 @@ export default function MembershipForm({
         body: JSON.stringify({ name: form.licenseFile.name, type: form.licenseFile.type }),
       }).then((r) => r.json())
 
-      if (!signedUrl) throw new Error("Failed to get upload URL")
+      if (!signedUrl) throw new Error(t("uploadUrlFailed"))
 
       const uploadRes = await fetch(signedUrl, {
         method: "PUT",
         body: form.licenseFile,
         headers: { "Content-Type": form.licenseFile.type },
       })
-      if (!uploadRes.ok) throw new Error("File upload failed")
+      if (!uploadRes.ok) throw new Error(t("uploadFailed"))
 
       archivoLicenciaUrl = path
     }
@@ -268,12 +281,12 @@ export default function MembershipForm({
       if (!clientSecret) {
         // A member who already has a live subscription must manage it in /perfil
         // instead of opening a second one.
-        throw new Error(error === "already_subscribed" ? t("alreadySubscribed") : error || "Failed to create checkout session")
+        throw new Error(error === "already_subscribed" ? t("alreadySubscribed") : error || t("checkoutFailed"))
       }
 
       checkoutRef.current?.destroy()
       const stripe = await getStripe()
-      if (!stripe) throw new Error("Stripe failed to load")
+      if (!stripe) throw new Error(t("stripeFailed"))
       const checkout = await stripe.createEmbeddedCheckoutPage({ clientSecret })
       checkoutRef.current = checkout
       checkout.mount("#membership-checkout")
@@ -282,7 +295,7 @@ export default function MembershipForm({
       mountedPriceRef.current = priceForSession
       setCheckoutStarted(true)
     } catch (e) {
-      setSubmitError(e instanceof Error ? e.message : "Something went wrong")
+      setSubmitError(e instanceof Error ? e.message : t("genericError"))
     } finally {
       setSubmitting(false)
     }
@@ -326,7 +339,7 @@ export default function MembershipForm({
       await submitFormData()
       setStep(4)
     } catch (e) {
-      setSubmitError(e instanceof Error ? e.message : "Something went wrong")
+      setSubmitError(e instanceof Error ? e.message : t("genericError"))
       setSubmitting(false)
     }
   }
@@ -342,7 +355,7 @@ export default function MembershipForm({
     ? t("regionBOpt")
     : ""
 
-  const professionLabel = memberTypeLabels[form.memberType]?.label ?? ""
+  const professionLabel = memberTypeInfo[form.memberType]?.label ?? ""
 
   const renderStepper = () => (
     <div className="mb-8 bg-white p-5 rounded-2xl border border-outline-variant/30 shadow-sm">
@@ -364,7 +377,7 @@ export default function MembershipForm({
                 {i + 1}
               </span>
               <span className="hidden sm:inline">{label}</span>
-              <span className="sm:hidden">{label.slice(0, 6)}</span>
+              <span className="sm:hidden text-[10px] leading-tight">{label}</span>
             </div>
           )
         })}
@@ -418,7 +431,7 @@ export default function MembershipForm({
                 </li>
                 <li className="flex justify-between border-b border-outline-variant/30 pb-1.5">
                   <span>{t("student")}</span>
-                  <span className="font-bold text-amber-600 uppercase">Free</span>
+                  <span className="font-bold text-amber-600 uppercase">{t("free")}</span>
                 </li>
                 <li className="flex justify-between">
                   <span>{t("nonMedical")}</span>
@@ -443,7 +456,7 @@ export default function MembershipForm({
                 </li>
                 <li className="flex justify-between border-b border-outline-variant/30 pb-1.5">
                   <span>{t("student")}</span>
-                  <span className="font-bold text-amber-600 uppercase">Free</span>
+                  <span className="font-bold text-amber-600 uppercase">{t("free")}</span>
                 </li>
                 <li className="flex justify-between">
                   <span>{t("nonMedical")}</span>
@@ -460,7 +473,7 @@ export default function MembershipForm({
           <h3 className="text-lg font-bold text-on-surface mb-4">{t("profProfile")}</h3>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
             {([3, 1, 2, 4] as const).map((type) => {
-              const info = memberTypeLabels[type]
+              const info = memberTypeInfo[type]
               const icons = { 1: "stethoscope", 2: "school", 3: "menu_book", 4: "work_history" } as const
               const active = form.memberType === type
               const isFree = type === 3
@@ -479,7 +492,7 @@ export default function MembershipForm({
                 >
                   {isFree && (
                     <span className="absolute -top-2.5 left-4 bg-amber-400 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      Free
+                      {t("free")}
                     </span>
                   )}
                   <input
@@ -498,7 +511,7 @@ export default function MembershipForm({
                   </div>
                   <span className="text-[11px] md:text-xs text-on-surface-variant leading-snug">{info.desc}</span>
                   {isFree && (
-                    <span className="mt-2 text-[11px] md:text-xs font-bold text-amber-600">$0 — No payment required</span>
+                    <span className="mt-2 text-[11px] md:text-xs font-bold text-amber-600">{t("noPaymentRequired")}</span>
                   )}
                 </label>
               )
@@ -508,17 +521,18 @@ export default function MembershipForm({
 
         {form.memberType !== 3 && form.memberType !== 4 && (
           <div className="bg-surface-container-low p-6 rounded-2xl border border-outline-variant/30">
-            <label className="block text-sm font-semibold text-on-surface mb-2">
+            <label htmlFor="member-grad-year" className="block text-sm font-semibold text-on-surface mb-2">
               {form.memberType === 2 ? t("gradYearResident") : t("gradYear")}
             </label>
             <div className="relative max-w-xs">
               <select
+                id="member-grad-year"
                 value={form.gradYear}
                 onChange={(e) => set("gradYear", e.target.value)}
                 required
                 className="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-2.5 text-sm outline-none appearance-none"
               >
-                <option value="">Select...</option>
+                <option value="">{t("selectOption")}</option>
                 {gradYears.map((yr) => (
                   <option key={yr} value={yr}>{yr}</option>
                 ))}
@@ -541,10 +555,10 @@ export default function MembershipForm({
             />
             <div className="text-xs md:text-sm text-on-surface-variant space-y-2">
               <label htmlFor="newsletter-consent" className="font-semibold text-on-surface cursor-pointer">
-                Stay connected with IKMA
+                {t("newsletterTitle")}
               </label>
               <p className="text-on-surface-variant/70 text-xs leading-relaxed">
-                I authorize IKMA to send me newsletters, updates, and additional content about our mission and activities to my email address. You can unsubscribe at any time.
+                {t("newsletterConsent")}
               </p>
             </div>
           </div>
@@ -591,7 +605,7 @@ export default function MembershipForm({
               onClick={handleFreeSubmit}
               className="bg-primary text-on-primary font-label-bold px-8 py-3.5 rounded-xl shadow-lg transition flex items-center gap-2 group text-sm md:text-base"
             >
-              Continue as Student{" "}
+              {t("continueAsStudent")}{" "}
               <Icon name="arrow_forward" size={16} className="group-hover:translate-x-1 transition" />
             </button>
           ) : (
@@ -623,9 +637,10 @@ export default function MembershipForm({
         <div className="p-6 md:p-10 space-y-8">
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("regionLabel")}</label>
+              <label htmlFor="member-region" className="block text-sm font-semibold text-on-surface mb-2">{t("regionLabel")}</label>
               <div className="relative">
                 <select
+                  id="member-region"
                   value={form.region}
                   onChange={(e) => { set("region", e.target.value); set("country", "") }}
                   required
@@ -641,16 +656,17 @@ export default function MembershipForm({
               </div>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("countryLabel")}</label>
+              <label htmlFor="member-country" className="block text-sm font-semibold text-on-surface mb-2">{t("countryLabel")}</label>
               <div className="relative">
                 <select
+                  id="member-country"
                   value={form.country}
                   onChange={(e) => set("country", e.target.value)}
                   required
                   className="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-2.5 text-sm outline-none appearance-none"
                 >
                   <option value="" disabled>
-                    {countries ? t("selectCountry") : "Loading..."}
+                    {countries ? t("selectCountry") : t("loading")}
                   </option>
                   {(countries ?? []).map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -665,15 +681,16 @@ export default function MembershipForm({
 
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("languageLabel")}</label>
+              <label htmlFor="member-language" className="block text-sm font-semibold text-on-surface mb-2">{t("languageLabel")}</label>
               <div className="relative">
                 <select
+                  id="member-language"
                   value={form.language}
                   onChange={(e) => set("language", e.target.value)}
                   className="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-2.5 text-sm outline-none appearance-none"
                 >
-                  <option value="en">English</option>
-                  <option value="es">Spanish</option>
+                  <option value="en">{t("english")}</option>
+                  <option value="es">{t("spanish")}</option>
                 </select>
                 <div className="absolute right-3 top-3 pointer-events-none text-on-surface-variant">
                   <Icon name="expand_more" size={14} />
@@ -681,15 +698,16 @@ export default function MembershipForm({
               </div>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("genderLabel")}</label>
+              <label htmlFor="member-gender" className="block text-sm font-semibold text-on-surface mb-2">{t("genderLabel")}</label>
               <div className="relative">
                 <select
+                  id="member-gender"
                   value={form.gender}
                   onChange={(e) => set("gender", e.target.value)}
                   required
                   className="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-2.5 text-sm outline-none appearance-none"
                 >
-                  <option value="" disabled>Select...</option>
+                  <option value="" disabled>{t("selectOption")}</option>
                   <option value="M">{t("male")}</option>
                   <option value="F">{t("female")}</option>
                   <option value="O">{t("preferNot")}</option>
@@ -703,10 +721,11 @@ export default function MembershipForm({
 
           <div className="grid md:grid-cols-3 gap-6">
             <div className="md:col-span-1">
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("addressLabel")}</label>
+              <label htmlFor="member-address" className="block text-sm font-semibold text-on-surface mb-2">{t("addressLabel")}</label>
               <input
+                id="member-address"
                 type="text"
-                placeholder="Street, Avenue, Building..."
+                placeholder={t("placeholderAddress")}
                 value={form.address}
                 onChange={(e) => set("address", e.target.value)}
                 required
@@ -714,10 +733,11 @@ export default function MembershipForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("cityLabel")}</label>
+              <label htmlFor="member-city" className="block text-sm font-semibold text-on-surface mb-2">{t("cityLabel")}</label>
               <input
+                id="member-city"
                 type="text"
-                placeholder="e.g. Madrid, Lima"
+                placeholder={t("placeholderCity")}
                 value={form.city}
                 onChange={(e) => set("city", e.target.value)}
                 required
@@ -725,10 +745,11 @@ export default function MembershipForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("postalLabel")}</label>
+              <label htmlFor="member-postal" className="block text-sm font-semibold text-on-surface mb-2">{t("postalLabel")}</label>
               <input
+                id="member-postal"
                 type="text"
-                placeholder="ZIP / Postal Code"
+                placeholder={t("placeholderPostal")}
                 value={form.postalCode}
                 onChange={(e) => set("postalCode", e.target.value)}
                 required
@@ -739,10 +760,11 @@ export default function MembershipForm({
 
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("firstNameLabel")} *</label>
+              <label htmlFor="member-first-name" className="block text-sm font-semibold text-on-surface mb-2">{t("firstNameLabel")} *</label>
               <input
+                id="member-first-name"
                 type="text"
-                placeholder="e.g. Jane"
+                placeholder={t("placeholderFirstName")}
                 value={form.firstName}
                 onChange={(e) => set("firstName", e.target.value)}
                 required
@@ -751,10 +773,11 @@ export default function MembershipForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("lastNameLabel")} *</label>
+              <label htmlFor="member-last-name" className="block text-sm font-semibold text-on-surface mb-2">{t("lastNameLabel")} *</label>
               <input
+                id="member-last-name"
                 type="text"
-                placeholder="e.g. Doe"
+                placeholder={t("placeholderLastName")}
                 value={form.lastName}
                 onChange={(e) => set("lastName", e.target.value)}
                 required
@@ -766,8 +789,9 @@ export default function MembershipForm({
 
           <div className="grid md:grid-cols-2 gap-6 bg-surface-container-low p-6 rounded-2xl border border-outline-variant/30">
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("profGroupLabel")}</label>
+              <label htmlFor="member-prof-group" className="block text-sm font-semibold text-on-surface mb-2">{t("profGroupLabel")}</label>
               <input
+                id="member-prof-group"
                 type="text"
                 value={professionLabel}
                 readOnly
@@ -775,8 +799,9 @@ export default function MembershipForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("specialtyLabel")}</label>
+              <label htmlFor="member-specialty" className="block text-sm font-semibold text-on-surface mb-2">{t("specialtyLabel")}</label>
               <input
+                id="member-specialty"
                 type="text"
                 value={form.professionSubgroup}
                 onChange={(e) => set("professionSubgroup", e.target.value)}
@@ -787,10 +812,11 @@ export default function MembershipForm({
             </div>
             {form.professionSubgroup === "Other..." && (
               <div className="md:col-span-2">
-                <label className="block text-sm font-semibold text-on-surface mb-2">{t("otherProfLabel")}</label>
+                <label htmlFor="member-other-profession" className="block text-sm font-semibold text-on-surface mb-2">{t("otherProfLabel")}</label>
                 <input
+                  id="member-other-profession"
                   type="text"
-                  placeholder="e.g. Occupational Therapist, Software Engineer"
+                  placeholder={t("placeholderOtherProf")}
                   value={form.otherProfession}
                   onChange={(e) => set("otherProfession", e.target.value)}
                   required
@@ -802,10 +828,11 @@ export default function MembershipForm({
 
           <div className="grid md:grid-cols-3 gap-6">
             <div className="md:col-span-1">
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("usernameLabel")}</label>
+              <label htmlFor="member-username" className="block text-sm font-semibold text-on-surface mb-2">{t("usernameLabel")}</label>
               <input
+                id="member-username"
                 type="text"
-                placeholder="e.g. dr_perez"
+                placeholder={t("placeholderUsername")}
                 value={form.username}
                 onChange={(e) => set("username", e.target.value)}
                 required
@@ -819,10 +846,11 @@ export default function MembershipForm({
               </div>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-on-surface mb-2">{t("phoneLabel")}</label>
+              <label htmlFor="member-phone" className="block text-sm font-semibold text-on-surface mb-2">{t("phoneLabel")}</label>
               <input
+                id="member-phone"
                 type="tel"
-                placeholder="+34 600 000 000 or +54 9..."
+                placeholder={t("placeholderPhone")}
                 value={form.phone}
                 onChange={(e) => set("phone", e.target.value)}
                 className="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-2.5 text-sm outline-none"
@@ -831,8 +859,9 @@ export default function MembershipForm({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-on-surface mb-2">{t("websiteLabel")}</label>
+            <label htmlFor="member-website" className="block text-sm font-semibold text-on-surface mb-2">{t("websiteLabel")}</label>
             <input
+              id="member-website"
               type="url"
               placeholder="https://linkedin.com/in/user"
               value={form.website}
@@ -911,17 +940,18 @@ export default function MembershipForm({
 
           {(form.memberType === 1 || form.memberType === 2) && (
             <div className="bg-secondary-container/20 p-6 rounded-2xl border border-secondary-container">
-              <label className="block text-sm font-semibold text-on-surface mb-2">
+              <label htmlFor="member-grad-year-2" className="block text-sm font-semibold text-on-surface mb-2">
                 {form.memberType === 2 ? t("gradYearResident") : t("gradYear")}
               </label>
               <div className="relative max-w-xs">
                 <select
+                  id="member-grad-year-2"
                   value={form.gradYear}
                   onChange={(e) => set("gradYear", e.target.value)}
                   required
                   className="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-2.5 text-sm outline-none appearance-none"
                 >
-                  <option value="">Select...</option>
+                  <option value="">{t("selectOption")}</option>
                   {gradYears.map((yr) => (
                     <option key={yr} value={yr}>{yr}</option>
                   ))}
@@ -935,17 +965,18 @@ export default function MembershipForm({
 
           {form.memberType === 2 && (
             <div className="bg-secondary-container/20 p-6 rounded-2xl border border-secondary-container">
-              <label className="block text-sm font-semibold text-on-surface mb-2">
+              <label htmlFor="member-residency-year" className="block text-sm font-semibold text-on-surface mb-2">
                 {t("residencyYear")}
               </label>
               <div className="relative max-w-xs">
                 <select
+                  id="member-residency-year"
                   value={form.residencyYear}
                   onChange={(e) => set("residencyYear", e.target.value)}
                   required
                   className="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-2.5 text-sm outline-none appearance-none"
                 >
-                  <option value="">Select...</option>
+                  <option value="">{t("selectOption")}</option>
                   {residencyYears.map((yr) => (
                     <option key={yr} value={yr}>{yr}</option>
                   ))}
@@ -968,11 +999,9 @@ export default function MembershipForm({
                 className="mt-1 h-4 w-4 text-primary border-outline-variant/50 rounded shrink-0"
               />
               <label htmlFor="consent-statutory" className="text-xs text-on-surface-variant cursor-pointer">
-                I understand and agree to receive official materials, emails, and legal and statutory
-                invitations from IKMA. I also agree to receive additional useful information such as
-                newsletters and notices of sponsored events.{" "}
+                {t("consentStatutory")}{" "}
                 <span className="font-bold text-on-surface">
-                  (In accordance with EU Data Protection Regulations, you must actively check this box).
+                  {t("consentStatutoryHint")}
                 </span>
               </label>
             </div>
@@ -986,8 +1015,7 @@ export default function MembershipForm({
                 className="mt-1 h-4 w-4 text-primary border-outline-variant/50 rounded shrink-0"
               />
               <label htmlFor="consent-data" className="text-xs text-on-surface-variant cursor-pointer">
-                I agree that IKMA may process my data (Name, Surname, and Email) securely to manage
-                the registration, renewal, and inactivation process of my membership benefits. *
+                {t("consentData")} *
               </label>
             </div>
           </div>
@@ -1005,13 +1033,13 @@ export default function MembershipForm({
               onClick={() => goToStep(1)}
               className="w-full sm:w-auto bg-surface-container-high text-on-surface font-label-bold px-8 py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm md:text-base"
             >
-              <Icon name="arrow_back" size={16} /> Back to Membership
+              <Icon name="arrow_back" size={16} /> {t("backToMembership")}
             </button>
             <button
               type="submit"
               className="w-full sm:w-auto bg-primary text-on-primary font-label-bold px-8 py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm md:text-base"
             >
-              Next Step <Icon name="arrow_forward" size={16} />
+              {t("nextStep")} <Icon name="arrow_forward" size={16} />
             </button>
           </div>
         </div>
@@ -1023,48 +1051,49 @@ export default function MembershipForm({
     <section>
       <div className="bg-white rounded-3xl border border-outline-variant/30 shadow-md overflow-hidden">
         <div className="p-6 md:p-10 border-b border-outline-variant/30 bg-gradient-to-r from-primary-container/20 to-primary-container/20">
-          <span className="bg-primary-container text-surface text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Step 3 of 4</span>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-on-surface mt-2">Secure Payment Gateway</h2>
+          <span className="bg-primary-container text-surface text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">{t("step3Badge")}</span>
+          <h2 className="text-2xl md:text-3xl font-extrabold text-on-surface mt-2">{t("step3Title")}</h2>
           <p className="text-on-surface-variant mt-2 text-sm">
-            Your fee has been calculated based on your selected location and category.
+            {t("step3Desc")}
           </p>
         </div>
 
         <div className="p-6 md:p-10 grid lg:grid-cols-12 gap-8">
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-surface-container-low p-6 rounded-2xl border border-outline-variant/30 space-y-4">
-              <h3 className="text-sm font-extrabold text-on-surface uppercase tracking-wider">Membership Summary</h3>
+              <h3 className="text-sm font-extrabold text-on-surface uppercase tracking-wider">{t("summaryTitle")}</h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-on-surface-variant">Applicant:</span>
+                  <span className="text-on-surface-variant">{t("applicant")}</span>
                   <span className="font-bold text-on-surface notranslate">{form.firstName} {form.lastName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-on-surface-variant">Tax Region:</span>
+                  <span className="text-on-surface-variant">{t("taxRegion")}</span>
                   <span className="font-bold text-on-surface">{regionLabel}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-on-surface-variant">Category:</span>
+                  <span className="text-on-surface-variant">{t("category")}</span>
                   <span className="font-bold text-on-surface">{professionLabel}</span>
                 </div>
                 <hr className="border-outline-variant/30" />
                 <div className="flex justify-between items-center text-lg">
-                  <span className="font-bold text-on-surface">Annual Total:</span>
+                  <span className="font-bold text-on-surface">{t("annualTotal")}</span>
                   <span className="font-extrabold text-primary text-2xl">${price} USD</span>
                 </div>
                 {paymentOption > 1 && (
                   <div className="text-xs text-on-surface-variant bg-surface-container-high p-2 rounded-lg text-center">
-                    {paymentOption === 2 ? "2 payments of " : "3 payments of "} <strong>${installmentAmount} USD</strong> every {paymentOption === 2 ? "6" : "4"} months
+                    {paymentOption === 2 ? t("payment2") : t("payment3")} · <strong>${installmentAmount} USD</strong> · {paymentOption === 2 ? t("payment2Desc") : t("payment3Desc")}
                   </div>
                 )}
               </div>
             </div>
             {price > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">Payment schedule</h4>
+                <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">{t("paymentSchedule")}</h4>
                 <div className="grid gap-2">
                   {paymentOptions.map((opt) => {
                     const amount = opt.value > 1 ? Math.round((price / opt.value) * 100) / 100 : price
+                    const etiqueta = paymentOptionLabels[opt.value]
                     return (
                       <label
                         key={opt.value}
@@ -1083,9 +1112,9 @@ export default function MembershipForm({
                           className="text-primary h-4 w-4"
                         />
                         <div className="flex-1 text-sm">
-                          <span className="font-bold text-on-surface">{opt.label}</span>
+                          <span className="font-bold text-on-surface">{etiqueta.label}</span>
                           <span className="text-on-surface-variant ml-1">
-                            {opt.value === 1 ? `$${price} USD` : `$${amount} USD ${opt.desc.toLowerCase()}`}
+                            {opt.value === 1 ? `$${price} USD` : `$${amount} USD ${etiqueta.desc.toLowerCase()}`}
                           </span>
                         </div>
                       </label>
@@ -1097,7 +1126,7 @@ export default function MembershipForm({
           </div>
 
           <div className="lg:col-span-7 space-y-6">
-            <h3 className="text-base font-bold text-on-surface">Select your preferred payment method</h3>
+            <h3 className="text-base font-bold text-on-surface">{t("paymentMethod")}</h3>
 
             <div>
               <div className="text-center space-y-3 flex flex-col items-center justify-center py-4">
@@ -1105,16 +1134,15 @@ export default function MembershipForm({
                   <>
                     <img src="/mastercard_logo.jpg" alt="Mastercard" className="h-8 w-auto object-contain" />
                     <h3 className="text-base md:text-lg font-bold text-on-surface leading-relaxed">
-                      Complete your payment securely below.
+                      {t("payComplete")}
                     </h3>
                     <p className="text-xs text-on-surface-variant leading-relaxed">
-                      Your card details are processed directly by Stripe — we never see or store them.
+                      {t("payCardNote")}
                     </p>
                   </>
                 ) : (
                   <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 leading-relaxed">
-                    We couldn&apos;t calculate your membership fee. Go back and select your region to load
-                    the secure payment form.
+                    {t("payFeeError")}
                   </div>
                 )}
                 <div className="w-full" id="membership-checkout" />
@@ -1134,7 +1162,7 @@ export default function MembershipForm({
                 disabled={submitting}
                 className="w-full sm:w-auto bg-surface-container-high text-on-surface font-label-bold px-8 py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm md:text-base disabled:opacity-50"
               >
-                <Icon name="arrow_back" size={16} /> Back to Details
+                <Icon name="arrow_back" size={16} /> {t("backToDetails")}
               </button>
               {!checkoutStarted && price > 0 && (
                 <button
@@ -1144,9 +1172,9 @@ export default function MembershipForm({
                   className="w-full sm:w-auto bg-primary text-on-primary font-label-bold px-8 py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm md:text-base disabled:opacity-50"
                 >
                   {submitting ? (
-                    <>Processing…</>
+                    <>{t("payProcessing")}</>
                   ) : (
-                    <><Icon name="verified" size={16} /> Load Secure Payment</>
+                    <><Icon name="verified" size={16} /> {t("payLoad")}</>
                   )}
                 </button>
               )}
@@ -1165,15 +1193,15 @@ export default function MembershipForm({
         </div>
         <div className="space-y-2">
           <span className="bg-primary-container text-surface text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-            Registration Complete
+            {t("step4Badge")}
           </span>
           <h2 className="text-2xl md:text-3xl font-extrabold text-on-surface mt-2">
-            Welcome to the IKMA Family!
+            {t("step4Title")}
           </h2>
           <p className="text-on-surface-variant text-sm md:text-base leading-relaxed">
-            Thank you very much for completing your membership registration with the{" "}
+            {t("step4Desc")}{" "}
             <span className="font-semibold text-on-surface">
-              International Kingdom Medical Association
+              {t("orgName")}
             </span>
             .
           </p>
@@ -1181,21 +1209,19 @@ export default function MembershipForm({
         <div className="bg-surface-container-low p-6 rounded-2xl border border-outline-variant/30 text-left text-sm text-on-surface-variant space-y-3">
           <div className="flex items-start gap-3">
             <Icon name="verified" size={20} className="text-primary mt-0.5 shrink-0" />
-            <p>We have received all your documentation and profile data for review.</p>
+            <p>{t("step4Received")}</p>
           </div>
           <div className="flex items-start gap-3">
             <Icon name="info" size={20} className="text-primary mt-0.5 shrink-0" />
             <p>
-              Your account is in the approval process by our committee. You will receive your
-              confirmation and full access within a maximum of{" "}
-              <strong className="text-on-surface">12 hours</strong>.
+              {t("step4Approval")}{" "}
+              <strong className="text-on-surface">{t("step4Hours")}</strong>.
             </p>
           </div>
           <div className="flex items-start gap-3">
             <Icon name="mail" size={20} className="text-primary mt-0.5 shrink-0" />
             <p>
-              We have sent a confirmation email with your initial access credentials and your
-              formal membership receipt.
+              {t("step4Email")}
             </p>
           </div>
         </div>
@@ -1204,7 +1230,7 @@ export default function MembershipForm({
             href="/"
             className="inline-flex bg-primary text-on-primary font-label-bold px-8 py-3.5 rounded-xl shadow-lg transition items-center gap-2 text-sm md:text-base"
           >
-            <Icon name="home" size={16} /> Back to Homepage
+            <Icon name="home" size={16} /> {t("backHome")}
           </Link>
         </div>
       </div>

@@ -55,17 +55,17 @@ export default function WhoWeAreContent() {
           <div className="col-span-1 lg:col-span-6 flex flex-col space-y-8">
             <div className="inline-flex items-center gap-3">
               <span className="w-8 h-1 bg-primary rounded-full" />
-              <h2 className="font-label-bold text-label-bold text-primary tracking-wider uppercase">About Us</h2>
+              <h2 className="font-label-bold text-label-bold text-primary tracking-wider uppercase">{tWho("heroEyebrow")}</h2>
             </div>
-            <h1 className="font-headline-lg text-headline-lg text-primary">Who we are</h1>
+            <h1 className="font-headline-lg text-headline-lg text-primary">{tWho("whoWeAre")}</h1>
             <div className="space-y-6 text-on-surface-variant max-w-2xl">
-              <p className="font-body-lg text-body-md leading-relaxed">International Kingdom Medical Association, IKMA, is a company of Kingdom-minded apostolic health professionals who are deeply committed to integrating God&apos;s Kingdom pattern in our medical practice, seeking to bring God&apos;s ordained solutions to the pressing health challenges of our time, thus bringing healing to the nations.</p>
+              <p className="font-body-lg text-body-md leading-relaxed">{tWho("heroDesc")}</p>
               <div className="p-6 md:p-8 bg-surface-container-lowest border border-surface-variant rounded-xl shadow-[0_4px_20px_rgba(26,77,109,0.08)] relative overflow-hidden group">
                 <div className="absolute top-0 left-0 w-1 h-full bg-primary transition-transform duration-300 scale-y-100 group-hover:scale-y-110 origin-top" />
                 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary-container mb-4 opacity-80" aria-hidden="true">
                   <path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762" />
                 </svg>
-                <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">We believe in a holistic approach to healing and well-being of the mind, body, and spirit — rooted in biblical principles and compassionate care.</p>
+                <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">{tWho("heroBelief")}</p>
               </div>
             </div>
           </div>
@@ -102,15 +102,15 @@ export default function WhoWeAreContent() {
         <div className="flex flex-col justify-center items-center text-center max-w-3xl mx-auto mt-10 md:mt-14">
           <div className="inline-flex items-center gap-3 mb-4">
             <span className="w-8 h-1 bg-primary rounded-full" />
-            <h2 className="font-label-bold text-label-bold text-primary tracking-wider uppercase">Our Vision</h2>
+            <h2 className="font-label-bold text-label-bold text-primary tracking-wider uppercase">{tWho("visionEyebrow")}</h2>
           </div>
-          <h2 className="font-headline-lg text-headline-lg text-primary mb-8">A World Fulfilled and Restored</h2>
+          <h2 className="font-headline-lg text-headline-lg text-primary mb-8">{tWho("visionTitle")}</h2>
           <div className="space-y-6 text-on-surface-variant">
             <p className="font-body-md text-body-md leading-relaxed text-justify">
-              Living and serving under the full favor of God, we envision a community of medical professionals who integrate academic excellence, the guidance of the Holy Spirit, innovative technology, and creative approaches to care for the physical, spiritual, and emotional well-being of individuals, families, and communities. Through this holistic approach, we will bring healing to the whole person—heart, mind, body, and spirit—while strengthening families, restoring communities, and transforming society. We will help restore people&rsquo;s relationship with God and align every area of life with His divine order and original design for creation.
+              {tWho("visionP1")}
             </p>
             <p className="font-body-md text-body-md leading-relaxed text-justify">
-              As God&rsquo;s purposes are revealed and embraced, the full potential of individuals, families, nations, and creation will be unlocked, enabling them to flourish and fulfill His intended destiny.
+              {tWho("visionP2")}
             </p>
           </div>
         </div>
@@ -167,7 +167,7 @@ export default function WhoWeAreContent() {
                   Ap. John Magnus Boney
                 </p>
                 <p className="font-label-sm text-label-sm text-outline mt-1">
-                  May 22nd, 1947 &ndash; February 4th, 2023
+                  {tWho("founderDates")}
                 </p>
               </div>
               <div className="inline-flex items-center px-4 py-2 bg-surface-container-low rounded-full">

@@ -266,7 +266,7 @@ export default async function HomePage() {
               </Link>
             ) : (
               <div className="flex flex-col items-center justify-center p-12 bg-surface-container-low rounded-xl border border-dashed border-outline-variant/50">
-                <p className="text-on-surface-variant">No articles published yet.</p>
+                <p className="text-on-surface-variant">{tHome("noArticles")}</p>
               </div>
             )}
             

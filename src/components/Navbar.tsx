@@ -38,6 +38,7 @@ export default function Navbar({ initialUser }: { initialUser?: { email: string;
   const [outreachExpanded, setOutreachExpanded] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState<"about" | "resources" | "outreach" | null>(null)
   const [signingOut, setSigningOut] = useState(false)
   const closeMobile = () => setMobileOpen(false)
 
@@ -131,22 +132,32 @@ export default function Navbar({ initialUser }: { initialUser?: { email: string;
             >
               {t("home")}
             </Link>
-            <div className="relative group">
-              <span
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenMenu("about")}
+              onMouseLeave={() => setOpenMenu(null)}
+              onKeyDown={(e) => { if (e.key === "Escape") setOpenMenu(null) }}
+            >
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={openMenu === "about"}
+                onClick={() => setOpenMenu((m) => (m === "about" ? null : "about"))}
                 className={
-                  (isAboutActive ? "text-primary border-b-2 border-primary pb-1" : "text-on-surface-variant group-hover:text-primary transition-colors") +
-                  " flex items-center gap-0.5 cursor-default px-2 py-1 rounded-md group-hover:bg-primary-container/10 duration-300"
+                  (isAboutActive ? "text-primary border-b-2 border-primary pb-1" : "text-on-surface-variant hover:text-primary transition-colors") +
+                  " flex items-center gap-0.5 px-2 py-1 rounded-md hover:bg-primary-container/10 duration-300 cursor-pointer"
                 }
               >
                 {t("aboutUs")}
-                <Icon name="expand_more" size={14} className="transition-transform duration-300 group-hover:rotate-180" />
-              </span>
-              <div className="absolute top-full left-0 mt-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                <Icon name="expand_more" size={14} className={`transition-transform duration-300 ${openMenu === "about" ? "rotate-180" : ""}`} />
+              </button>
+              <div className={`absolute top-full left-0 mt-0 pt-2 transition-all duration-200 ${openMenu === "about" ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"}`}>
                 <div className="bg-white rounded-lg shadow-lg border border-outline-variant/30 py-2 min-w-[190px]">
                   {aboutLinks.map((l) => (
                     <Link
                       key={l.href}
                       href={l.href}
+                      onClick={() => setOpenMenu(null)}
                       className={
                         (pathname.startsWith(l.href)
                           ? "text-primary bg-primary-container/10"
@@ -160,22 +171,32 @@ export default function Navbar({ initialUser }: { initialUser?: { email: string;
                 </div>
               </div>
             </div>
-            <div className="relative group">
-              <span
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenMenu("resources")}
+              onMouseLeave={() => setOpenMenu(null)}
+              onKeyDown={(e) => { if (e.key === "Escape") setOpenMenu(null) }}
+            >
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={openMenu === "resources"}
+                onClick={() => setOpenMenu((m) => (m === "resources" ? null : "resources"))}
                 className={
-                  (isResourcesActive ? "text-primary border-b-2 border-primary pb-1" : "text-on-surface-variant group-hover:text-primary transition-colors") +
-                  " flex items-center gap-0.5 cursor-default px-2 py-1 rounded-md group-hover:bg-primary-container/10 duration-300"
+                  (isResourcesActive ? "text-primary border-b-2 border-primary pb-1" : "text-on-surface-variant hover:text-primary transition-colors") +
+                  " flex items-center gap-0.5 px-2 py-1 rounded-md hover:bg-primary-container/10 duration-300 cursor-pointer"
                 }
               >
                 {t("resources")}
-                <Icon name="expand_more" size={14} className="transition-transform duration-300 group-hover:rotate-180" />
-              </span>
-              <div className="absolute top-full left-0 mt-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                <Icon name="expand_more" size={14} className={`transition-transform duration-300 ${openMenu === "resources" ? "rotate-180" : ""}`} />
+              </button>
+              <div className={`absolute top-full left-0 mt-0 pt-2 transition-all duration-200 ${openMenu === "resources" ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"}`}>
                 <div className="bg-white rounded-lg shadow-lg border border-outline-variant/30 py-2 min-w-[190px]">
                   {resourcesLinks.map((l) => (
                     <Link
                       key={l.href}
                       href={l.href}
+                      onClick={() => setOpenMenu(null)}
                       className={
                         (pathname.startsWith(l.href)
                           ? "text-primary bg-primary-container/10"
@@ -199,22 +220,32 @@ export default function Navbar({ initialUser }: { initialUser?: { email: string;
             >
               {t("events")}
             </Link>
-            <div className="relative group">
-              <span
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenMenu("outreach")}
+              onMouseLeave={() => setOpenMenu(null)}
+              onKeyDown={(e) => { if (e.key === "Escape") setOpenMenu(null) }}
+            >
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={openMenu === "outreach"}
+                onClick={() => setOpenMenu((m) => (m === "outreach" ? null : "outreach"))}
                 className={
-                  (isOutreachActive ? "text-primary border-b-2 border-primary pb-1" : "text-on-surface-variant group-hover:text-primary transition-colors") +
-                  " flex items-center gap-0.5 cursor-default px-2 py-1 rounded-md group-hover:bg-primary-container/10 duration-300"
+                  (isOutreachActive ? "text-primary border-b-2 border-primary pb-1" : "text-on-surface-variant hover:text-primary transition-colors") +
+                  " flex items-center gap-0.5 px-2 py-1 rounded-md hover:bg-primary-container/10 duration-300 cursor-pointer"
                 }
               >
                 {t("outreach")}
-                <Icon name="expand_more" size={14} className="transition-transform duration-300 group-hover:rotate-180" />
-              </span>
-              <div className="absolute top-full left-0 mt-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                <Icon name="expand_more" size={14} className={`transition-transform duration-300 ${openMenu === "outreach" ? "rotate-180" : ""}`} />
+              </button>
+              <div className={`absolute top-full left-0 mt-0 pt-2 transition-all duration-200 ${openMenu === "outreach" ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"}`}>
                 <div className="bg-white rounded-lg shadow-lg border border-outline-variant/30 py-2 min-w-[190px]">
                   {outreachLinks.map((l) => (
                     <Link
                       key={l.href}
                       href={l.href}
+                      onClick={() => setOpenMenu(null)}
                       className={
                         (pathname.startsWith(l.href)
                           ? "text-primary bg-primary-container/10"
@@ -292,7 +323,8 @@ export default function Navbar({ initialUser }: { initialUser?: { email: string;
           <button
             onClick={() => setMobileOpen((o) => !o)}
             className="md:hidden p-2 rounded-lg hover:bg-surface-container transition-colors cursor-pointer"
-            aria-label="Toggle navigation menu"
+            aria-label={t("toggleMenu")}
+            aria-expanded={mobileOpen}
           >
             <Icon name={mobileOpen ? "close" : "menu"} size={24} className="text-on-surface" />
           </button>

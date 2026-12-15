@@ -72,10 +72,14 @@ async function listAllRecipients(admin: AdminClient): Promise<Recipient[]> {
 
   const { data: solicitudes } = await admin
     .from("solicitudes_membresia")
-    .select("usuario_id, tipo_miembro")
+    .select("usuario_id, tipo_miembro, language")
     .order("created_at", { ascending: true })
   const tipoMap = new Map<string, number | null>()
-  for (const s of solicitudes ?? []) tipoMap.set(s.usuario_id, s.tipo_miembro)
+  const languageMap = new Map<string, "en" | "es">()
+  for (const s of solicitudes ?? []) {
+    tipoMap.set(s.usuario_id, s.tipo_miembro)
+    languageMap.set(s.usuario_id, s.language === "es" ? "es" : "en")
+  }
 
   const authUsers = await listAllAuthUsers(admin)
   return authUsers
@@ -93,6 +97,7 @@ async function listAllRecipients(admin: AdminClient): Promise<Recipient[]> {
           u.email!.split("@")[0],
         email: u.email as string,
         tipo_miembro: tipoMap.get(u.id) ?? null,
+        language: languageMap.get(u.id) ?? "en",
       }
     })
 }
@@ -309,6 +314,14 @@ export async function sendMagazineToEmail(revistaId: string, _userId?: string): 
 
   const email = user.email
   if (!email) return { error: "No email on file" }
+  const { data: solicitudIdioma } = await admin
+    .from("solicitudes_membresia")
+    .select("language")
+    .eq("usuario_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  const lang = solicitudIdioma?.language === "es" ? "es" : "en"
 
   if (!process.env.RESEND_API_KEY) return { error: "Resend API key not configured" }
   const config = await loadEmailConfig()
@@ -326,6 +339,7 @@ export async function sendMagazineToEmail(revistaId: string, _userId?: string): 
       from_name: config.email_from_name || "IKMA",
       email,
       unsubscribe_url: urlBaja(email),
+      lang,
     })
   )
   if (!resp.ok) return { error: "Failed to send email" }
@@ -371,13 +385,20 @@ export async function sendMagazineToSubscribers(revistaId: string, excludeEmails
   const userMap = new Map(
     authUsers.map((u) => [u.id, u.email ?? ""])
   )
+  const { data: solicitudesIdioma } = await admin
+    .from("solicitudes_membresia")
+    .select("usuario_id, language")
+    .order("created_at", { ascending: true })
+  const idiomaMap = new Map<string, "en" | "es">()
+  for (const s of solicitudesIdioma ?? []) idiomaMap.set(s.usuario_id, s.language === "es" ? "es" : "en")
 
   const recipients = suscriptores
     .map((s) => ({
       email: userMap.get(s.id) || "",
       nombre: s.nombre_completo,
+      lang: idiomaMap.get(s.id) ?? "en",
     }))
-    .filter((r): r is { email: string; nombre: string } => !!r.email)
+    .filter((r): r is { email: string; nombre: string; lang: "en" | "es" } => !!r.email)
     .filter((r) => !excludeEmails.includes(r.email))
 
   if (!recipients.length) return { error: "No recipients after exclusions" }
@@ -387,7 +408,7 @@ export async function sendMagazineToSubscribers(revistaId: string, excludeEmails
   if (process.env.RESEND_API_KEY) {
     const pdfUrl = await signedPdfUrl(revista.archivo_url)
     let sent = 0
-    for (const { email, nombre } of recipients) {
+    for (const { email, nombre, lang } of recipients) {
       const resp = await sendEmailWithRetry(
         config,
         email,
@@ -401,6 +422,7 @@ export async function sendMagazineToSubscribers(revistaId: string, excludeEmails
           from_name: config.email_from_name || "IKMA",
           email,
           unsubscribe_url: urlBaja(email),
+          lang,
         })
       )
       if (resp.ok) sent++
@@ -736,7 +758,7 @@ export async function sendNewsletter(
 
   const failedEmails: { email: string; status: number; body: string }[] = []
 
-  for (const { email, nombre } of recipients) {
+  for (const { email, nombre, language } of recipients) {
     const resp = await sendEmailWithRetry(
       config,
       email,
@@ -749,6 +771,7 @@ export async function sendNewsletter(
         from_name: config.email_from_name || "IKMA",
         email,
         unsubscribe_url: urlBaja(email),
+        lang: language === "es" ? "es" : "en",
       })
     )
     if (resp.ok) {
@@ -810,7 +833,11 @@ export async function resendNewsletterToEmails(
 
   if (!process.env.RESEND_API_KEY) return { error: "Resend API key not configured" }
 
+  const todos = await getAllRecipientsForAdmin(admin)
+  const idiomaPorEmail = new Map(todos.map((r) => [r.email.toLowerCase(), r.language ?? "en"]))
+
   for (const email of emails) {
+    const lang = idiomaPorEmail.get(email.toLowerCase()) ?? "en"
     const resp = await sendEmailWithRetry(
       config,
       email,
@@ -823,6 +850,7 @@ export async function resendNewsletterToEmails(
         from_name: config.email_from_name || "IKMA",
         email,
         unsubscribe_url: urlBaja(email),
+        lang,
       })
     )
     if (resp.ok) {

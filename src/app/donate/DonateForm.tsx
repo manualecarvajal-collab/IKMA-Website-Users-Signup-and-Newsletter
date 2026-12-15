@@ -1,12 +1,15 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import Icon from "@/components/Icon"
 
 const AMOUNTS = [5, 10, 25, 50, 100]
 
 export default function DonateForm() {
+  const t = useTranslations("Donate")
   const router = useRouter()
   const [selectedAmount, setSelectedAmount] = useState<number | null>(10)
   const [customAmount, setCustomAmount] = useState("")
@@ -22,21 +25,21 @@ export default function DonateForm() {
     <div className="bg-surface rounded-xl p-8 md:p-12 shadow-[0_20px_20px_0_rgba(7,68,105,0.04)] border border-outline-variant/20">
       <div className="text-center mb-8">
         <p className="font-body-md text-body-md text-on-surface-variant max-w-md mx-auto">
-          Your generous donation helps IKMA provide medical care, education, and
-          hope to communities around the world. Every gift makes a difference.
+          {t("intro")}
         </p>
       </div>
 
       <div className="space-y-6">
         <div>
-          <label className="block font-label-bold text-label-bold text-on-surface mb-3">
-            Select an amount
+          <label id="donation-amount-label" className="block font-label-bold text-label-bold text-on-surface mb-3">
+            {t("selectAmount")}
           </label>
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3" role="group" aria-labelledby="donation-amount-label">
             {AMOUNTS.map((amount) => (
               <button
                 key={amount}
                 type="button"
+                aria-pressed={selectedAmount === amount && !customAmount}
                 onClick={() => { setSelectedAmount(amount); setCustomAmount("") }}
                 className={`py-3 rounded-xl border-2 font-bold text-sm transition ${
                   selectedAmount === amount && !customAmount
@@ -52,7 +55,7 @@ export default function DonateForm() {
 
         <div>
           <label className="block font-label-bold text-label-bold text-on-surface mb-2" htmlFor="custom-amount">
-            Or enter a custom amount
+            {t("customAmount")}
           </label>
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant font-bold">$</span>
@@ -75,25 +78,22 @@ export default function DonateForm() {
           className="w-full bg-primary text-on-primary font-label-bold text-label-bold py-4 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 cursor-pointer shadow-sm flex items-center justify-center gap-2"
         >
           <Icon name="favorite" size={18} />
-          Donate ${finalAmount || "0"}
+          {t("donateButton", { amount: finalAmount || "0" })}
         </button>
 
         <p className="text-center font-body-sm text-body-sm text-on-surface-variant/60">
-          You will complete your donation securely on the next page, powered by Stripe.
+          {t("secureNote")}
         </p>
 
         <div className="border-t border-outline-variant/30 pt-6">
           <p className="text-center font-body-sm text-body-sm text-on-surface-variant/70 leading-relaxed">
-            Donations to IKMA LLC are voluntary and support our mission of advancing
-            health equity, education, and holistic transformation. IKMA LLC is a
-            for-profit limited liability company and is not recognized as a tax-exempt
-            charitable organization under Section 501(c)(3) of the Internal Revenue
-            Code, so your donation may not be tax-deductible. Donations are generally
-            non-refundable. Please review our{" "}
-            <a href="/donor-rights" className="text-primary hover:underline">
-              Donor Rights Policy
-            </a>{" "}
-            for full details.
+            {t.rich("legal", {
+              link: (chunks) => (
+                <Link href="/donor-rights" className="text-primary hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </div>
       </div>

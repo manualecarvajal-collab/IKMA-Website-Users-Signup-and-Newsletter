@@ -1,18 +1,20 @@
 import type { Metadata } from "next"
 import { createClient } from "@/lib/supabase/server"
 import { esMembresiaGratisUsuario } from "@/lib/supabase/free-membership"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import ReadMagazineButton from "@/components/ReadMagazineButton"
 import Icon from "@/components/Icon"
 import { formatDate } from "@/lib/date"
 import { pageSeo } from "@/lib/seo"
 
-export const metadata: Metadata = pageSeo({
-  title: "Magazine - IKMA",
-  description:
-    "Browse the collection of IKMA magazines — delivered with clinical insights, mission updates, and community stories.",
-  path: "/newsletter",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.newsletter")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/newsletter",
+  })
+}
 
 interface Revista {
   id: string
@@ -36,6 +38,7 @@ async function getMagazines(): Promise<Revista[]> {
 }
 
 export default async function NewsletterPage() {
+  const locale = await getLocale()
   const tMagazine = await getTranslations("Magazine")
   const magazines = await getMagazines()
   const supabase = await createClient()
@@ -94,7 +97,7 @@ export default async function NewsletterPage() {
               )}
               <div className="p-4 flex flex-col flex-1">
                 <p className="font-label-sm text-label-sm text-primary mb-1">
-                  {formatDate(m.created_at, "en-US", { year: "numeric", month: "long" })}
+                  {formatDate(m.created_at, locale, { year: "numeric", month: "long" })}
                 </p>
                 <h3 className="font-headline-md text-headline-md text-on-surface text-sm leading-snug mb-2">
                   {m.titulo}

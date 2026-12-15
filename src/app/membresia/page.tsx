@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import MembershipForm from "./MembershipForm"
@@ -6,12 +7,14 @@ import { pageSeo } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = pageSeo({
-  title: "Membership - IKMA",
-  description:
-    "Apply for IKMA membership: licensed health professionals, residents, students, and non-medical professionals.",
-  path: "/membresia",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.membership")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/membresia",
+  })
+}
 
 const TIPOS_VALIDOS = [1, 2, 3, 4]
 const REGIONES_VALIDAS = ["A", "B"]

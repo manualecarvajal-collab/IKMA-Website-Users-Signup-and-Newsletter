@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { usePathname } from "next/navigation"
 import Icon from "./Icon"
 
@@ -16,6 +16,7 @@ function guardarLocale(code: string) {
 
 export default function LocaleSwitch() {
   const locale = useLocale()
+  const t = useTranslations("common")
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -48,7 +49,9 @@ export default function LocaleSwitch() {
           <button
             onClick={() => setOpen(!open)}
             className="flex items-center gap-2 rounded-full bg-primary text-on-primary shadow-lg hover:bg-primary/90 transition-all pl-3 pr-4 py-2.5 cursor-pointer"
-            aria-label="Switch language"
+            aria-label={t("switchLanguage")}
+            aria-expanded={open}
+            aria-haspopup="listbox"
           >
             <Icon name="translate" size={20} />
             <span className="text-sm font-medium uppercase">{currentLocale}</span>

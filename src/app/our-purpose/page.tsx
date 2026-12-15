@@ -1,13 +1,16 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import OurPurposeContent from "./OurPurposeContent"
 import { pageSeo } from "@/lib/seo"
 
-export const metadata: Metadata = pageSeo({
-  title: "Our Purpose, Mission and Values - IKMA",
-  description:
-    "Discover the purpose, mission, and core values that drive the International Kingdom Medical Association.",
-  path: "/our-purpose",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.ourPurpose")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/our-purpose",
+  })
+}
 
 export default function OurPurposePage() {
   return <OurPurposeContent />

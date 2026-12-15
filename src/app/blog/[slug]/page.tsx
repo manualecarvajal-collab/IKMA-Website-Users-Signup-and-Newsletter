@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const article = await getArticle(slug)
   const t = await getTranslations("BlogDetail")
+  const locale = await getLocale()
 
   // Un slug inexistente renderiza el not-found: no debe competir en el índice.
   if (!article) {
@@ -31,10 +32,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const coverUrl = article.imagen_url
     ? article.imagen_url.startsWith("http") ? article.imagen_url : BASE + article.imagen_url
     : undefined
+  const titulo = (locale === "es" ? (article.titulo_es || article.titulo) : article.titulo) as string
+  const descripcion = ((locale === "es" ? (article.resumen_es || article.resumen) : article.resumen) ?? t("continueReading")) as string
 
   return pageSeo({
-    title: `${article.titulo} - IKMA Blog`,
-    description: article.resumen ?? t("continueReading"),
+    title: `${titulo} - IKMA Blog`,
+    description: descripcion,
     path: `/blog/${slug}`,
     image: coverUrl,
     type: "article",
@@ -153,7 +156,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             isPaywalled: !puedeVerCompleto,
           }),
           breadcrumbSchema([
-            { name: "Home", path: "/" },
+            { name: locale === "es" ? "Inicio" : "Home", path: "/" },
             { name: "Blog", path: "/blog" },
             { name: articleTitle, path: null },
           ]),

@@ -44,31 +44,31 @@ export function VideoForm({
       <input type="hidden" name="grupo_id" value={grupoId} />
 
       <div>
-        <label className="block font-label-bold text-label-sm text-on-surface-variant mb-1.5">Title *</label>
-        <input name="titulo" value={title} onChange={(e) => setTitle(e.target.value)} required
+        <label htmlFor="video-title" className="block font-label-bold text-label-sm text-on-surface-variant mb-1.5">Title *</label>
+        <input id="video-title" name="titulo" value={title} onChange={(e) => setTitle(e.target.value)} required
           className="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30" />
         <input type="hidden" name="slug" value={slugify(title)} />
         <p className="font-body-md text-body-md text-on-surface-variant text-sm mt-1">Slug: {slugify(title) || "..."}</p>
       </div>
 
       <div>
-        <label className="block font-label-bold text-label-sm text-on-surface-variant mb-1.5">Embed Code *</label>
-        <input name="embed_url" defaultValue={video?.embed_url ?? ""} required
+        <label htmlFor="video-embed-url" className="block font-label-bold text-label-sm text-on-surface-variant mb-1.5">Embed Code *</label>
+        <input id="video-embed-url" name="embed_url" defaultValue={video?.embed_url ?? ""} required
           placeholder="Paste embed code (e.g. &lt;iframe src=&quot;...&quot;&gt;&lt;/iframe&gt;)"
           className="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30" />
       </div>
 
       <div>
-        <label className="block font-label-bold text-label-sm text-on-surface-variant mb-1.5">Description (max 100 characters)</label>
-        <textarea name="descripcion" defaultValue={video?.descripcion ?? ""} rows={3} maxLength={100}
+        <label htmlFor="video-description" className="block font-label-bold text-label-sm text-on-surface-variant mb-1.5">Description (max 100 characters)</label>
+        <textarea id="video-description" name="descripcion" defaultValue={video?.descripcion ?? ""} rows={3} maxLength={100}
           className="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30" />
       </div>
 
       <ImageUpload name="imagen_preview" defaultValue={video?.imagen_preview} label="Preview Image (thumbnail)" />
 
       <div>
-        <label className="block font-label-bold text-label-sm text-on-surface-variant mb-1.5">Access</label>
-        <select name="acceso" defaultValue={video?.acceso ?? "auto"}
+        <label htmlFor="video-access" className="block font-label-bold text-label-sm text-on-surface-variant mb-1.5">Access</label>
+        <select id="video-access" name="acceso" defaultValue={video?.acceso ?? "auto"}
           className="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30">
           <option value="auto">Auto (group rule: subscribers, free videos, free groups)</option>
           <option value="miembros">Members only</option>
@@ -81,13 +81,13 @@ export function VideoForm({
       </div>
 
       <div className="flex items-center gap-3">
-        <input name="publicado" type="checkbox" defaultChecked={video?.publicado ?? false} className="w-4 h-4 rounded border-outline-variant/50 text-primary focus:ring-primary/30" />
-        <label className="font-body-md text-body-md text-on-surface">Published</label>
+        <input id="video-publicado" name="publicado" type="checkbox" defaultChecked={video?.publicado ?? false} className="w-4 h-4 rounded border-outline-variant/50 text-primary focus:ring-primary/30" />
+        <label htmlFor="video-publicado" className="font-body-md text-body-md text-on-surface">Published</label>
       </div>
 
       <div className="flex items-center gap-3">
-        <input name="gratis" type="checkbox" defaultChecked={video?.gratis ?? false} className="w-4 h-4 rounded border-outline-variant/50 text-primary focus:ring-primary/30" />
-        <label className="font-body-md text-body-md text-on-surface">Free video (no subscription required)</label>
+        <input id="video-gratis" name="gratis" type="checkbox" defaultChecked={video?.gratis ?? false} className="w-4 h-4 rounded border-outline-variant/50 text-primary focus:ring-primary/30" />
+        <label htmlFor="video-gratis" className="font-body-md text-body-md text-on-surface">Free video (no subscription required)</label>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4">

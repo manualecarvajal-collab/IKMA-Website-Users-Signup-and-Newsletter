@@ -209,7 +209,8 @@
     "events": "Eventos",
     "contact": "Contacto",
     "myProfile": "Mi Perfil",
-    "signingOut": "Cerrando sesión…"
+    "signingOut": "Cerrando sesión…",
+    "toggleMenu": "Abrir o cerrar menú de navegación"
   },
   "Footer": {
     "missionStatement": "Tenemos la gracia y sabiduría de Dios para traer soluciones a los problemas que enfrenta nuestra sociedad.",
@@ -260,6 +261,7 @@
     "changeMembership": "Cambiar mi membresía",
     "joinFamilyTitle": "Únete a la familia",
     "joinFamilySubtitle": "Hazte miembro hoy",
+    "noArticles": "Aún no hay artículos publicados.",
     "banner1Quote": "La humanidad y las naciones están operando por debajo de nuestro potencial dado por Dios. Nuestra misión/propósito es reconstruir, restaurar y renovar el campo médico para que cumpla su función de preservar y apoyar el florecimiento de la humanidad.",
     "banner1Author": "APÓSTOL JOHN BONEY",
     "banner2Quote": "La raíz de todas las enfermedades tiene un componente espiritual que afecta el alma, el cuerpo y la mente. La Palabra de Dios nos recuerda en Proverbios 20:27, “El espíritu del hombre es la lámpara del Señor que alumbra lo más profundo de su ser.”",
@@ -304,6 +306,15 @@
     "healthSuffix": "en Números",
     "healthyLives": "Vidas saludables, comunidades fuertes.",
     "firstJourney": "2022. Primer viaje médico",
+    "assistedPatients": "Pacientes atendidos",
+    "deliveredMedication": "Medicamentos entregados",
+    "assistedPets": "Mascotas atendidas",
+    "handicapVisitations": "Visitas a personas con discapacidad",
+    "may": "Mayo",
+    "june": "Junio",
+    "september": "Septiembre",
+    "totalLabel": "(total)",
+    "hoverHint": "(Pasa el cursor sobre los segmentos para ver valores)",
     "text1": "IKMA es una organización comprometida con la visión apostólica de Dios en el campo de la salud en varias naciones.",
     "text2": "Sus estadísticas no son meros números, son el reflejo de una dedicación incansable y un compromiso genuino para conquistar la montaña de la medicina y ser gobernados por nuestro Señor y Su Cristo.",
     "text3": "La organización ha sido un socio estratégico para el sistema de salud en Falcón, complementando los esfuerzos del gobierno y brindando apoyo a áreas críticas, principalmente en el fortalecimiento de los valores espirituales en el personal de salud de la administración pública en Falcón, Venezuela.",
@@ -354,6 +365,12 @@
   "WhoWeAre": {
     "aboutUs": "Junta Directiva",
     "whoWeAre": "Quiénes somos",
+    "heroEyebrow": "Sobre Nosotros",
+    "visionEyebrow": "Nuestra Visión",
+    "visionTitle": "Un Mundo Pleno y Restaurado",
+    "visionP1": "Viviendo y sirviendo bajo el pleno favor de Dios, visualizamos una comunidad de profesionales médicos que integran la excelencia académica, la guía del Espíritu Santo, la tecnología innovadora y enfoques creativos para cuidar el bienestar físico, espiritual y emocional de las personas, familias y comunidades. A través de este enfoque integral, traeremos sanidad a la persona completa —corazón, mente, cuerpo y espíritu— mientras fortalecemos familias, restauramos comunidades y transformamos la sociedad. Ayudaremos a restaurar la relación de las personas con Dios y a alinear cada área de la vida con Su orden divino y diseño original para la creación.",
+    "visionP2": "A medida que los propósitos de Dios se revelan y se abrazan, se desbloqueará el pleno potencial de las personas, las familias, las naciones y la creación, permitiéndoles florecer y cumplir Su destino previsto.",
+    "founderDates": "22 de mayo de 1947 – 4 de febrero de 2023",
     "heroDesc": "International Kingdom Medical Association, IKMA, es una compañía de profesionales de la salud apostólicos con mentalidad del Reino, profundamente comprometidos a integrar el patrón del Reino de Dios en nuestra práctica médica, buscando traer las soluciones ordenadas por Dios a los desafíos de salud apremiantes de nuestro tiempo, llevando así sanidad a las naciones.",
     "heroBelief": "Creemos en un enfoque integral de sanidad y bienestar de la mente, el cuerpo y el espíritu — arraigado en principios bíblicos y atención compasiva.",
     "foundersSpeech": "Discurso del fundador de IKMA",
@@ -649,13 +666,63 @@
     "paymentSchedule": "Plan de pago",
     "card": "Tarjeta",
     "openPaypal": "Abrir Portal de PayPal",
-    "alreadySubscribed": "Ya tienes una suscripción activa. Puedes gestionarla desde tu perfil."
+    "alreadySubscribed": "Ya tienes una suscripción activa. Puedes gestionarla desde tu perfil.",
+    "errGradYear": "Selecciona tu año de graduación para continuar.",
+    "errRules": "Lee y acepta las reglas de membresía de IKMA para continuar.",
+    "errLicense": "Adjunta tu archivo de credencial profesional para continuar.",
+    "errUsername": "Ingresa un nombre de usuario.",
+    "errName": "Ingresa tu nombre y apellido.",
+    "errProfession": "Especifica tu profesión.",
+    "errResidency": "Selecciona tu año de residencia para continuar.",
+    "errConsentStatutory": "Acepta el consentimiento estatutario para continuar.",
+    "free": "Gratis",
+    "noPaymentRequired": "$0 — Sin pago requerido",
+    "continueAsStudent": "Continuar como Estudiante",
+    "loading": "Cargando...",
+    "selectOption": "Seleccionar...",
+    "english": "Inglés",
+    "spanish": "Español",
+    "newsletterTitle": "Mantente conectado con IKMA",
+    "newsletterConsent": "Autorizo a IKMA a enviarme boletines, actualizaciones y contenido adicional sobre nuestra misión y actividades a mi correo electrónico. Puedes cancelar la suscripción en cualquier momento.",
+    "type1Label": "Profesional de la Salud Titulado",
+    "type1Desc": "Médicos, enfermeros y especialistas con licencia activa.",
+    "type2Label": "Residente / Posgrado",
+    "type2Desc": "Graduados que completan residencia o programas de especialización.",
+    "type3Label": "Estudiante",
+    "type3Desc": "Accede a los últimos artículos y únete a nuestro boletín, completamente gratis.",
+    "type4Label": "Profesional No Médico",
+    "type4Desc": "Apoya la misión de salud desde otras áreas profesionales.",
+    "paymentAnnual": "Anual",
+    "paymentAnnualDesc": "Un pago por año",
+    "payment2": "2 cuotas",
+    "payment2Desc": "Cada 6 meses",
+    "payment3": "3 cuotas",
+    "payment3Desc": "Cada 4 meses",
+    "placeholderAddress": "Calle, Avenida, Edificio...",
+    "placeholderCity": "Ej. Madrid, Lima",
+    "placeholderPostal": "Código Postal",
+    "placeholderFirstName": "Ej. Ana",
+    "placeholderLastName": "Ej. Pérez",
+    "placeholderUsername": "Ej. dra_perez",
+    "placeholderPhone": "+34 600 000 000 o +54 9...",
+    "placeholderOtherProf": "Ej. Terapeuta ocupacional, Ingeniero de software",
+    "genericError": "Algo salió mal. Inténtalo de nuevo.",
+    "uploadFailed": "No se pudo subir el archivo.",
+    "uploadUrlFailed": "No se pudo iniciar la subida. Inténtalo de nuevo.",
+    "checkoutFailed": "No se pudo iniciar el pago. Inténtalo de nuevo.",
+    "stripeFailed": "No se pudo cargar el formulario de pago. Recarga e inténtalo de nuevo.",
+    "payProcessing": "Procesando…",
+    "payLoad": "Cargar Pago Seguro",
+    "payComplete": "Completa tu pago de forma segura abajo.",
+    "payCardNote": "Los datos de tu tarjeta se procesan directamente en Stripe; nunca los vemos ni los almacenamos.",
+    "payFeeError": "No pudimos calcular tu tarifa de membresía. Vuelve y selecciona tu región para cargar el formulario de pago seguro."
   },
   "StudentMembership": {
     "title": "Solicitud de Membresía de Estudiante",
     "subtitle": "Completa este breve formulario y nuestro equipo revisará tu solicitud.",
     "region": "Región",
     "selectRegion": "Selecciona tu región...",
+    "selectPlaceholder": "Seleccionar...",
     "regionAOpt": "Región A (América Latina, África, Asia)",
     "regionBOpt": "Región B (América del Norte, Europa, Oceanía)",
     "country": "País de Residencia",
@@ -682,7 +749,8 @@
     "videos": "videos",
     "noVideos": "No hay videos en este grupo aún.",
     "moreIn": "Más en",
-    "viewAll": "Ver Todo"
+    "viewAll": "Ver Todo",
+    "videoUnavailable": "Video no disponible"
   },
   "OutreachZumurucuare": {
     "badge": "Crónica de la Misión",
@@ -1012,7 +1080,10 @@
     "dismiss": "Cerrar"
   },
   "common": {
-    "or": "o"
+    "or": "o",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "switchLanguage": "Cambiar idioma"
   },
   "Perfil": {
     "pageTitle": "Mi Perfil",
@@ -1155,5 +1226,123 @@
     "northAmerica": "Norteamérica",
     "africa": "África",
     "europe": "Europa"
+  },
+  "Error": {
+    "title": "Algo salió mal",
+    "description": "Ocurrió un error inesperado. Inténtalo de nuevo o contáctanos si el problema persiste.",
+    "tryAgain": "Intentar de nuevo",
+    "backHome": "Volver al Inicio"
+  },
+  "Donate": {
+    "pageTitle": "Apoya Esta Misión",
+    "intro": "Tu generosa donación ayuda a IKMA a brindar atención médica, educación y esperanza a comunidades de todo el mundo. Cada aporte hace la diferencia.",
+    "selectAmount": "Selecciona un monto",
+    "customAmount": "O ingresa un monto personalizado",
+    "donateButton": "Donar ${amount}",
+    "secureNote": "Completarás tu donación de forma segura en la siguiente página, con tecnología de Stripe.",
+    "legal": "Las donaciones a IKMA LLC son voluntarias y apoyan nuestra misión de promover la equidad en salud, la educación y la transformación integral. IKMA LLC es una sociedad de responsabilidad limitada con fines de lucro y no está reconocida como organización exenta de impuestos bajo la Sección 501(c)(3) del Código de Rentas Internas de EE. UU., por lo que tu donación podría no ser deducible de impuestos. Las donaciones generalmente no son reembolsables. Consulta nuestra <link>Política de Derechos del Donante</link> para más detalles.",
+    "checkout": {
+      "thankYouTitle": "¡Gracias por tu donación!",
+      "zelleThanks": "¡Tu donación está en camino! Nuestro equipo verificará tu transferencia por Zelle y enviará tu recibo por correo.",
+      "cardThanks": "Tu generoso apoyo ayuda a IKMA a continuar su misión. Se ha enviado un recibo a tu correo.",
+      "backHome": "Volver al Inicio",
+      "anotherAmount": "Donar otro monto",
+      "title": "Completa tu donación",
+      "donating": "Donando ${amount} USD",
+      "invalidAmount": "Monto de donación inválido.",
+      "startError": "No se pudo iniciar el pago",
+      "stripeLoadError": "No se pudo cargar Stripe",
+      "genericError": "Algo salió mal",
+      "card": "Tarjeta",
+      "zelle": "Zelle",
+      "instructions": "Instrucciones de Transferencia",
+      "scan": "Escanea el código QR o usa los siguientes datos oficiales de IKMA para enviar tu donación de {amount}:",
+      "recipientEmail": "Correo del Destinatario:",
+      "accountName": "Nombre de la Cuenta:",
+      "reference": "Referencia / Memo",
+      "referencePlaceholder": "Ej. Juan Pérez (tu nombre y apellido)",
+      "sentButton": "Ya envié el pago",
+      "verifyNote": "Nuestro equipo verificará tu transferencia y enviará tu recibo por correo.",
+      "loading": "Cargando pago seguro...",
+      "zelleQrAlt": "Código QR de pago Zelle de IKMA"
+    }
+  },
+  "Metadata": {
+    "blog": {
+      "title": "Blog - Revista Médica IKMA",
+      "description": "Explora la revista médica de IKMA: artículos, novedades de misión e historias de la comunidad."
+    },
+    "doctors": {
+      "title": "Nuestros Doctores - IKMA",
+      "description": "Conoce a los profesionales médicos dedicados que combinan excelencia clínica y compasión para servir a nuestra comunidad."
+    },
+    "newsletter": {
+      "title": "Revista - IKMA",
+      "description": "Explora la colección de revistas de IKMA con perspectivas clínicas, novedades de misión e historias comunitarias."
+    },
+    "events": {
+      "title": "Eventos - IKMA",
+      "description": "Eventos de IKMA: conferencias, enseñanzas y actividades comunitarias."
+    },
+    "contact": {
+      "title": "Contáctanos - IKMA",
+      "description": "Comunícate con la International Kingdom Medical Association. Envíanos un mensaje y nuestro equipo responderá en 24 horas."
+    },
+    "membership": {
+      "title": "Membresía - IKMA",
+      "description": "Solicita tu membresía de IKMA: profesionales de la salud licenciados, residentes, estudiantes y profesionales no médicos."
+    },
+    "donate": {
+      "title": "Donar - IKMA",
+      "description": "Apoya la misión de IKMA de promover la equidad en salud, la educación y la transformación integral. Tu aporte ayuda a llevar atención médica y esperanza a comunidades de todo el mundo."
+    },
+    "whoWeAre": {
+      "title": "Quiénes Somos - IKMA",
+      "description": "Conoce a los fundadores, la junta directiva y las organizaciones socias de la International Kingdom Medical Association."
+    },
+    "ourPurpose": {
+      "title": "Nuestro Propósito - IKMA",
+      "description": "Descubre el propósito y los pilares de la International Kingdom Medical Association."
+    },
+    "ourObjectives": {
+      "title": "Nuestros Objetivos - IKMA",
+      "description": "Conoce los objetivos y metas principales de la International Kingdom Medical Association."
+    },
+    "outreach": {
+      "title": "Misiones - IKMA",
+      "description": "Explora las iniciativas de alcance médico y comunitario de IKMA."
+    },
+    "communities": {
+      "title": "Comunidades de Venezuela - Misiones - IKMA",
+      "description": "Atención médica multidisciplinaria en comunidades venezolanas."
+    },
+    "zumurucuare": {
+      "title": "Zumurucuare - Misiones - IKMA",
+      "description": "Intervención médica y espiritual en Zumurucuare, Falcón, Venezuela."
+    },
+    "testimonials": {
+      "title": "Testimonios - IKMA",
+      "description": "Historias de sanidad, fe y excelencia clínica de nuestra red global de profesionales de la salud."
+    },
+    "privacy": {
+      "title": "Política de Privacidad - IKMA",
+      "description": "Política de privacidad de IKMA: cómo protegemos tu información, CalOPPA, COPPA, prácticas justas de información, CAN-SPAM y contacto."
+    },
+    "cookies": {
+      "title": "Política de Cookies - IKMA",
+      "description": "Política de cookies de IKMA: retención de datos, derechos bajo GDPR y leyes de EE. UU., seguridad, transferencias internacionales y privacidad infantil."
+    },
+    "terms": {
+      "title": "Términos de Servicio - IKMA",
+      "description": "Términos de servicio de IKMA: propósito, aviso médico, conducta del usuario, donaciones, limitación de responsabilidad, ley aplicable y contacto."
+    },
+    "donorRights": {
+      "title": "Derechos del Donante - IKMA",
+      "description": "Derechos del donante y política de donaciones de IKMA: aceptación, uso de fondos, privacidad, reembolsos, recaudación ética y contacto."
+    },
+    "donationPolicy": {
+      "title": "Política de Donaciones - IKMA",
+      "description": "Política de donaciones de IKMA: uso de las contribuciones, reembolsos e información de contacto."
+    }
   }
 }

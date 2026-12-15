@@ -20,6 +20,7 @@ export interface Recipient {
   nombre: string
   email: string
   tipo_miembro: number | null
+  language?: "en" | "es"
 }
 
 // "registrados" (or an empty selection) = everyone. The type audiences map to

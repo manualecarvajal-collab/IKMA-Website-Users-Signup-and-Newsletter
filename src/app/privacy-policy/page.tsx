@@ -1,12 +1,15 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { pageSeo } from "@/lib/seo"
 
-export const metadata: Metadata = pageSeo({
-  title: "Privacy Policy - IKMA",
-  description:
-    "IKMA's privacy policy: how we protect your information, CalOPPA, COPPA, Fair Information Practices, CAN-SPAM, and contact information.",
-  path: "/privacy-policy",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.privacy")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/privacy-policy",
+  })
+}
 
 export default function PrivacyPolicyPage() {
   return (

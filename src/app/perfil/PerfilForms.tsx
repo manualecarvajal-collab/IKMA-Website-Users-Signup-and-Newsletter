@@ -37,7 +37,9 @@ export default function PerfilForms({ initialNombre, email }: { initialNombre: s
       <div className="bg-surface rounded-xl p-8 md:p-10 shadow-[0_20px_20px_0_rgba(7,68,105,0.04)] border border-outline-variant/20">
         <h2 className="font-headline-lg text-headline-sm text-primary mb-4">{t("fullName")}</h2>
         <form action={nameAction} className="space-y-4">
+          <label htmlFor="profile-name" className="sr-only">{t("fullName")}</label>
           <input
+            id="profile-name"
             className="w-full rounded-md bg-surface border border-outline-variant text-on-surface py-3 px-4 focus:border-primary focus:ring-0 transition-colors"
             name="nombre_completo"
             defaultValue={initialNombre}
@@ -64,7 +66,9 @@ export default function PerfilForms({ initialNombre, email }: { initialNombre: s
         <h2 className="font-headline-lg text-headline-sm text-primary mb-1">{t("email")}</h2>
         <p className="font-body-md text-body-md text-on-surface-variant mb-4">{t("emailNote")}</p>
         <form action={emailAction} className="space-y-4">
+          <label htmlFor="profile-email" className="sr-only">{t("email")}</label>
           <input
+            id="profile-email"
             type="email"
             className="w-full rounded-md bg-surface border border-outline-variant text-on-surface py-3 px-4 focus:border-primary focus:ring-0 transition-colors"
             name="email"

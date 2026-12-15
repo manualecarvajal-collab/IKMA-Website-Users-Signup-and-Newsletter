@@ -86,7 +86,7 @@ export async function GET(req: Request) {
       const failedEmails: { email: string; status: number; body: string }[] = []
 
       for (let i = 0; i < recipients.length; i++) {
-        const { email, nombre } = recipients[i]
+        const { email, nombre, language } = recipients[i]
         const resp = await enviarConReintento({
           to: email,
           subject: `Newsletter: ${newsletter.titulo}`,
@@ -98,6 +98,7 @@ export async function GET(req: Request) {
             from_name: config.email_from_name || "IKMA",
             email,
             unsubscribe_url: urlBaja(email),
+            lang: language === "es" ? "es" : "en",
           }),
           fromName: config.email_from_name,
           fromEmail: config.email_from_email,

@@ -5,45 +5,7 @@ import Link from "next/link"
 import { useTranslations, useLocale } from "next-intl"
 import Icon from "@/components/Icon"
 
-const stats2022 = [
-  { label: "Assisted patients", value: 260, color: "bg-[#007edc]" },
-  { label: "Delivered medication", value: 153, color: "bg-[#007edc]" },
-  { label: "Assisted pets", value: 22, color: "bg-[#b8c5d1]" },
-  { label: "Handicap visitations", value: 10, color: "bg-[#114b7e]" },
-]
-
 const max2022 = 260
-
-const chartData = {
-  months: [
-    {
-      name: "May",
-      total: 198,
-      segments: [
-        { label: "Assisted patients", value: 128, color: "bg-[#114b7e]" },
-        { label: "Delivered medication", value: 70, color: "bg-[#007edc]" },
-      ],
-    },
-    {
-      name: "June",
-      total: 345,
-      segments: [
-        { label: "Assisted patients", value: 315, color: "bg-[#114b7e]" },
-        { label: "Assisted pets", value: 30, color: "bg-[#7ce5ff]" },
-      ],
-    },
-    {
-      name: "September",
-      total: 523,
-      segments: [
-        { label: "Assisted patients", value: 325, color: "bg-[#114b7e]" },
-        { label: "Delivered medication", value: 153, color: "bg-[#007edc]" },
-        { label: "Assisted pets", value: 45, color: "bg-[#7ce5ff]" },
-      ],
-    },
-  ],
-  maxHeight: 550,
-}
 
 function Bar({ value, max, color, delay }: { value: number; max: number; color: string; delay: number }) {
   const [w, setW] = useState(0)
@@ -80,6 +42,42 @@ export default function StatsSection() {
   const locale = useLocale()
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
+  const stats2022 = [
+    { label: t("assistedPatients"), value: 260, color: "bg-[#007edc]" },
+    { label: t("deliveredMedication"), value: 153, color: "bg-[#007edc]" },
+    { label: t("assistedPets"), value: 22, color: "bg-[#b8c5d1]" },
+    { label: t("handicapVisitations"), value: 10, color: "bg-[#114b7e]" },
+  ]
+  const chartData = {
+    months: [
+      {
+        name: t("may"),
+        total: 198,
+        segments: [
+          { label: t("assistedPatients"), value: 128, color: "bg-[#114b7e]" },
+          { label: t("deliveredMedication"), value: 70, color: "bg-[#007edc]" },
+        ],
+      },
+      {
+        name: t("june"),
+        total: 345,
+        segments: [
+          { label: t("assistedPatients"), value: 315, color: "bg-[#114b7e]" },
+          { label: t("assistedPets"), value: 30, color: "bg-[#7ce5ff]" },
+        ],
+      },
+      {
+        name: t("september"),
+        total: 523,
+        segments: [
+          { label: t("assistedPatients"), value: 325, color: "bg-[#114b7e]" },
+          { label: t("deliveredMedication"), value: 153, color: "bg-[#007edc]" },
+          { label: t("assistedPets"), value: 45, color: "bg-[#7ce5ff]" },
+        ],
+      },
+    ],
+    maxHeight: 550,
+  }
 
   useEffect(() => {
     const el = ref.current
@@ -138,15 +136,15 @@ export default function StatsSection() {
               <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs md:text-sm italic font-bold text-slate-700">
                 <div className="flex items-center gap-2">
                   <span className="w-3.5 h-3.5 rounded-full bg-[#114b7e]" />
-                  <span>Assisted patients</span>
+                  <span>{t("assistedPatients")}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-3.5 h-3.5 rounded-full bg-[#007edc]" />
-                  <span>Delivered medication</span>
+                  <span>{t("deliveredMedication")}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-3.5 h-3.5 rounded-full bg-[#7ce5ff]" />
-                  <span>Assisted pets</span>
+                  <span>{t("assistedPets")}</span>
                 </div>
               </div>
             </div>
@@ -163,14 +161,14 @@ export default function StatsSection() {
                     </div>
                     <div className="text-center">
                       <span className="block text-xs font-bold text-slate-700 mt-1">{month.name}</span>
-                      <span className="block text-[10px] text-slate-400 font-bold">({month.total} total)</span>
+                      <span className="block text-[10px] text-slate-400 font-bold">{month.total} {t("totalLabel")}</span>
                     </div>
                   </div>
                 ))}
               </div>
               <div className="flex justify-between text-xs text-slate-400 pt-2 px-1 font-bold pl-4 sm:pl-8">
                 <span>0</span>
-                <span>(Hover segments for values)</span>
+                <span>{t("hoverHint")}</span>
               </div>
             </div>
           </div>

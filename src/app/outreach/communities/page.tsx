@@ -4,12 +4,14 @@ import path from "path"
 import { getTranslations } from "next-intl/server"
 import { pageSeo } from "@/lib/seo"
 
-export const metadata: Metadata = pageSeo({
-  title: "Venezuela Communities - Outreach - IKMA",
-  description:
-    "Multidisciplinary healthcare deployment in Venezuelan communities.",
-  path: "/outreach/communities",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.communities")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/outreach/communities",
+  })
+}
 
 export default async function CommunitiesPage() {
   const t = await getTranslations("OutreachCommunities")

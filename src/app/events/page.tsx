@@ -1,14 +1,18 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { pageSeo } from "@/lib/seo"
 import HeroArteSanar from "@/components/events/HeroArteSanar"
 import CoroSection from "@/components/events/CoroSection"
 import CoroMapa from "@/components/events/CoroMapa"
 
-export const metadata: Metadata = pageSeo({
-  title: "Events - IKMA",
-  description: "IKMA events: conferences, teachings and community activities.",
-  path: "/events",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.events")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/events",
+  })
+}
 
 /**
  * Eventos de IKMA.

@@ -5,12 +5,14 @@ import { getTranslations } from "next-intl/server";
 import Icon from "@/components/Icon";
 import { pageSeo } from "@/lib/seo";
 
-export const metadata: Metadata = pageSeo({
-  title: "Our Doctors - IKMA",
-  description:
-    "Meet the dedicated medical professionals combining clinical excellence with deep compassion to serve our community.",
-  path: "/doctores",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.doctors");
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/doctores",
+  });
+}
 
 const BASE = "https://lh3.googleusercontent.com/aida-public/";
 

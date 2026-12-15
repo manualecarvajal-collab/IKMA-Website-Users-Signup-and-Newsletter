@@ -1,12 +1,15 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { pageSeo } from "@/lib/seo"
 
-export const metadata: Metadata = pageSeo({
-  title: "Cookie Policy - IKMA",
-  description:
-    "IKMA's cookie policy: data retention, your rights under GDPR and US law, data security, international transfers, and children's privacy.",
-  path: "/cookies",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.cookies")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/cookies",
+  })
+}
 
 export default function CookiesPage() {
   return (

@@ -1,12 +1,15 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { pageSeo } from "@/lib/seo"
 
-export const metadata: Metadata = pageSeo({
-  title: "Donation Policy - IKMA",
-  description:
-    "IKMA's donation policy: how contributions are used, refunds, and contact information.",
-  path: "/donation-policy",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.donationPolicy")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/donation-policy",
+  })
+}
 
 export default function DonationPolicyPage() {
   return (

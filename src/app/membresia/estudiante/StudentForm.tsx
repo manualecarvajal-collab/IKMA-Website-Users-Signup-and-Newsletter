@@ -121,7 +121,7 @@ export default function StudentForm() {
                   defaultValue=""
                   className="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-2.5 text-sm outline-none appearance-none"
                 >
-                  <option value="" disabled>Select...</option>
+                  <option value="" disabled>{t("selectPlaceholder")}</option>
                   {entryYears.map((yr) => (
                     <option key={yr} value={yr}>{yr}</option>
                   ))}
@@ -138,7 +138,7 @@ export default function StudentForm() {
                   defaultValue=""
                   className="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-2.5 text-sm outline-none appearance-none"
                 >
-                  <option value="" disabled>Select...</option>
+                  <option value="" disabled>{t("selectPlaceholder")}</option>
                   {gradYears.map((yr) => (
                     <option key={yr} value={yr}>{yr}</option>
                   ))}

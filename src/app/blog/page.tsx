@@ -5,12 +5,14 @@ import { getTranslations, getLocale } from "next-intl/server"
 import Icon from "@/components/Icon"
 import { pageSeo } from "@/lib/seo"
 
-export const metadata: Metadata = pageSeo({
-  title: "Blog - IKMA Medical Journal",
-  description:
-    "Explore the IKMA medical journal — featuring peer-reviewed articles, mission updates, and community stories from the International Kingdom Medical Association.",
-  path: "/blog",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata.blog")
+  return pageSeo({
+    title: t("title"),
+    description: t("description"),
+    path: "/blog",
+  })
+}
 
 interface Article {
   id: string

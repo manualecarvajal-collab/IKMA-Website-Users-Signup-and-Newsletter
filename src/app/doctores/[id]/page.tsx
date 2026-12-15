@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import Icon from "@/components/Icon"
 import JsonLd from "@/components/JsonLd"
 import { pageSeo } from "@/lib/seo"
@@ -71,6 +71,7 @@ function Stars({ rating }: { rating: number }) {
 export default async function DoctorDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const t = await getTranslations("DoctorDetail")
+  const locale = await getLocale()
   const doc = await getDoctor(id)
 
   // Un id inexistente devolvía el mensaje "no encontrado" con HTTP 200: un
@@ -100,8 +101,8 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ i
             languages: doc.idiomas ?? null,
           }),
           breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Our Doctors", path: "/doctores" },
+            { name: locale === "es" ? "Inicio" : "Home", path: "/" },
+            { name: locale === "es" ? "Nuestros Doctores" : "Our Doctors", path: "/doctores" },
             { name: doc.nombre, path: null },
           ]),
         )}

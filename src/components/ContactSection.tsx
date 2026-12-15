@@ -159,11 +159,12 @@ export default function ContactSection() {
                     name="message"
                     placeholder={t("placeholderMessage")}
                     rows={5}
+                    maxLength={5000}
                     required
                   />
                 </div>
                 {error && (
-                  <p className="text-red-500 font-label-bold text-label-sm text-center">{error}</p>
+                  <p role="alert" className="text-red-500 font-label-bold text-label-sm text-center">{error}</p>
                 )}
                 <button
                   className="w-full bg-primary text-on-primary font-label-bold text-label-bold py-4 rounded-lg hover:opacity-90 transition-opacity flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
