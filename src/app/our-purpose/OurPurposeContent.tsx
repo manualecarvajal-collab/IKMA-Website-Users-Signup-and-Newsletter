@@ -2,6 +2,7 @@
 
 import { useTranslations, useLocale } from "next-intl"
 import Icon from "@/components/Icon"
+import EthicsPrinciples from "./EthicsPrinciples"
 
 const pillars = [
   {
@@ -146,6 +147,7 @@ export default function OurPurposeContent() {
             {t("commitmentText")}
           </p>
         </div>
+        <EthicsPrinciples />
       </section>
 
       {/* Image Ticker */}

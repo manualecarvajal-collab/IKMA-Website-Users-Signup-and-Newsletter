@@ -360,7 +360,34 @@
     "paragraph2": "Reconocemos que Dios nos ha dotado de inteligencia, disciplina y capacidad de innovación. Promovemos el pensamiento crítico y el desarrollo científico como herramientas para alcanzar la excelencia en la atención clínica integral, impulsar el avance del conocimiento médico moderno y desarrollar soluciones éticas y responsables que respondan a las necesidades reales de cada comunidad.",
     "paragraph3": "Nuestro compromiso: Integrar la fe, la ciencia y el servicio para restaurar la dignidad, promover la sanación y generar un bienestar duradero. Ofrecemos soluciones médicas éticas, fundamentadas en la evidencia y de alto impacto, enfocadas en las siguientes áreas:",
     "ourCommitment": "Nuestro Compromiso",
-    "commitmentText": "En todo lo que hacemos, nos comprometemos a mantener los más altos estándares de rigor científico, responsabilidad ética y servicio compasivo. A través de la integración de la fe, la medicina, la educación, la investigación y la participación comunitaria, aspiramos a contribuir a un sistema de salud que no solo trate enfermedades, sino que también restaure la esperanza, preserve la dignidad y promueva el bienestar a largo plazo de individuos y comunidades."
+    "commitmentText": "En todo lo que hacemos, nos comprometemos a mantener los más altos estándares de rigor científico, responsabilidad ética y servicio compasivo. A través de la integración de la fe, la medicina, la educación, la investigación y la participación comunitaria, aspiramos a contribuir a un sistema de salud que no solo trate enfermedades, sino que también restaure la esperanza, preserve la dignidad y promueva el bienestar a largo plazo de individuos y comunidades.",
+    "ethics": {
+      "label": "Principios ETHICS",
+      "excellence": {
+        "word": "Excelencia",
+        "desc": "Excelencia en la educación, la investigación, el liderazgo y la práctica sanitaria."
+      },
+      "transparency": {
+        "word": "Transparencia",
+        "desc": "Transparencia en la comunicación, la toma de decisiones y la rendición de cuentas."
+      },
+      "honor": {
+        "word": "Honor",
+        "desc": "Honor al defender la dignidad, el respeto, la integridad y la conducta ética."
+      },
+      "innovation": {
+        "word": "Innovación",
+        "desc": "Innovación al abordar los desafíos de salud y avanzar en soluciones."
+      },
+      "compassion": {
+        "word": "Compasión",
+        "desc": "Compasión al cuidar a las personas y servir a las comunidades con empatía, amabilidad y respeto."
+      },
+      "stewardship": {
+        "word": "Mayordomía",
+        "desc": "Mayordomía de los recursos financieros, humanos y organizativos mediante una gestión responsable y sostenible."
+      }
+    }
   },
   "WhoWeAre": {
     "aboutUs": "Junta Directiva",
