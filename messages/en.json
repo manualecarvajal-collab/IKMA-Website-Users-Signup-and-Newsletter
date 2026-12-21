@@ -360,32 +360,14 @@
     "paragraph2": "We recognize that God has endowed us with intelligence, discipline, and capacity for innovation. We promote critical thinking and scientific development as tools to achieve excellence in comprehensive clinical care, advance modern medical knowledge, and develop ethical and responsible solutions that respond to the real needs of every community.",
     "ourCommitment": "Our Commitment",
     "commitmentText": "In all that we do, we are committed to upholding the highest standards of scientific rigor, ethical responsibility, and compassionate service. Through the integration of faith, medicine, education, research, and community engagement, we aim to contribute to a healthcare system that not only treats illness but also restores hope, preserves dignity, and promotes the long-term well-being of individuals and communities.",
-    "ethics": {
-      "label": "ETHICS principles",
-      "excellence": {
-        "word": "Excellence",
-        "desc": "Excellence in education, research, leadership, and healthcare practice."
-      },
-      "transparency": {
-        "word": "Transparency",
-        "desc": "Transparency in communication, decision-making, and accountability."
-      },
-      "honor": {
-        "word": "Honor",
-        "desc": "Honor in upholding dignity, respect, integrity, and ethical conduct."
-      },
-      "innovation": {
-        "word": "Innovation",
-        "desc": "Innovation in addressing healthcare challenges and advancing solutions."
-      },
-      "compassion": {
-        "word": "Compassion",
-        "desc": "Compassion in caring for individuals and serving communities with empathy, kindness, and respect."
-      },
-      "stewardship": {
-        "word": "Stewardship",
-        "desc": "Stewardship of financial, human, and organizational resources through responsible and sustainable management."
-      }
+    "ethicsTitle": "Core Values: ETHICS",
+    "ethicsValues": {
+      "excellence": "Excellence in education, research, leadership, and healthcare practice.",
+      "transparency": "Transparency in communication, decision-making, and accountability.",
+      "honor": "Honor in upholding dignity, respect, integrity, and ethical conduct.",
+      "innovation": "Innovation in addressing healthcare challenges and advancing solutions.",
+      "compassion": "Compassion in caring for individuals and serving communities with empathy, kindness, and respect.",
+      "stewardship": "Stewardship of financial, human, and organizational resources through responsible and sustainable management."
     }
   },
   "WhoWeAre": {

@@ -2,7 +2,6 @@
 
 import { useTranslations, useLocale } from "next-intl"
 import Icon from "@/components/Icon"
-import EthicsPrinciples from "./EthicsPrinciples"
 
 const pillars = [
   {
@@ -64,6 +63,8 @@ const tickerImages = [
   "/outreach/communities/724073318_122226599612056158_6550501176011429048_n.webp",
   "/outreach/zumurucuare/706028451_122224596134056158_6000027931194377977_n.webp",
 ]
+
+const ethicsValues = ["excellence", "transparency", "honor", "innovation", "compassion", "stewardship"] as const
 
 export default function OurPurposeContent() {
   const t = useTranslations("OurPurpose")
@@ -135,16 +136,46 @@ export default function OurPurposeContent() {
       </section>
 
       {/* Commitment */}
-      <section className="py-16 md:py-24 px-margin-mobile md:px-margin-desktop bg-surface-container-low border-t border-surface-variant">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="font-headline-lg text-headline-lg text-primary mb-8">
-            {t("ourCommitment")}
-          </h2>
-          <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-            {t("commitmentText")}
-          </p>
+      <section className="py-16 md:py-24 bg-surface-container-low border-t border-surface-variant">
+        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop grid grid-cols-1 items-stretch gap-11 md:grid-cols-2 md:gap-16">
+          <div className="flex min-w-0 flex-col">
+            <h2 className="font-headline-md text-headline-md font-bold text-primary mb-6">
+              {t("ethicsTitle")}
+            </h2>
+            <ul className="flex flex-1 flex-col justify-between gap-[22px] md:gap-[26px]">
+              {ethicsValues.map((key) => {
+                const value = t(`ethicsValues.${key}`)
+                return (
+                  <li key={key}>
+                    <p className="font-body-lg text-body-lg text-on-surface-variant">
+                      <span className="text-[1.4em] font-bold leading-[.9] text-primary-container">
+                        {value.charAt(0)}
+                      </span>
+                      {value.slice(1)}
+                    </p>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+
+          <div className="flex min-w-0 flex-col">
+            <h2 className="font-headline-md text-headline-md font-bold text-primary mb-6">
+              {t("ourCommitment")}
+            </h2>
+            <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+              {t("commitmentText")}
+            </p>
+            <figure className="relative mt-10 min-h-[220px] flex-1 overflow-hidden rounded-[14px] bg-surface-variant max-md:aspect-[16/10] max-md:min-h-0 max-md:flex-none">
+              <img
+                src="/outreach/communities/722754014_122226599486056158_2300381472205760622_n.webp"
+                alt="IKMA community outreach"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </figure>
+          </div>
         </div>
-        <EthicsPrinciples />
       </section>
 
       {/* Image Ticker */}
